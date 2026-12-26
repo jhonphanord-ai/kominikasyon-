@@ -1,8 +1,11 @@
+import json
 import os
 import random
 import time
 import sqlite3
 from urllib.parse import urlparse
+from urllib.request import Request, urlopen
+from urllib.error import URLError, HTTPError
 from flask import Flask, render_template, request, jsonify, session
 from flask_socketio import SocketIO, emit, join_room
 
@@ -22,6 +25,9 @@ socketio = SocketIO(app, cors_allowed_origins="*", async_mode="threading")
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 USE_POSTGRES = bool(DATABASE_URL)
+
+RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "").strip()
+EMAIL_FROM = os.environ.get("EMAIL_FROM", "onboarding@resend.dev").strip()
 
 DB_NAME = "chat_app.db"
 UPLOAD_FOLDER = "static/uploads"
@@ -150,6 +156,50 @@ def init_db():
 init_db()
 
 
+def send_otp_email(to_email: str, code: str) -> tuple[bool, str]:
+    """Voye OTP via Resend HTTP API (evite blokaj SMTP sou Render)."""
+    if not RESEND_API_KEY:
+        print(f"\n[OTP TÈS - PA GEN RESEND_API_KEY] {to_email} ---> {code}\n", flush=True)
+        return False, "Pa gen RESEND_API_KEY konfigire"
+
+    payload = {
+        "from": EMAIL_FROM,
+        "to": [to_email],
+        "subject": "Kòd verifikasyon chat ou",
+        "html": (
+            f"<div style='font-family:sans-serif;line-height:1.5'>"
+            f"<h2>Kòd verifikasyon ou</h2>"
+            f"<p>Antre kòd sa a pou w konekte (li ekspire nan 5 minit):</p>"
+            f"<p style='font-size:24px;font-weight:bold;letter-spacing:4px'>{code}</p>"
+            f"</div>"
+        ),
+    }
+
+    req = Request(
+        "https://api.resend.com/emails",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {RESEND_API_KEY}",
+            "Content-Type": "application/json",
+            "User-Agent": "FlaskChatApp/1.0",
+        },
+        method="POST",
+    )
+
+    try:
+        with urlopen(req, timeout=5) as resp:
+            if 200 <= resp.status < 300:
+                return True, "OK"
+            return False, f"HTTP {resp.status}"
+    except HTTPError as e:
+        body = e.read().decode("utf-8", errors="ignore")
+        print(f"[RESEND HTTPError] {e.code}: {body}", flush=True)
+        return False, f"Erè sèvis imel ({e.code})"
+    except (URLError, TimeoutError, Exception) as e:
+        print(f"[RESEND ERROR] {e}", flush=True)
+        return False, "Pa kapab kontakte sèvis imel la kounye a"
+
+
 @app.route("/")
 def index():
     return render_template("index.html")
@@ -179,8 +229,16 @@ def send_code():
                 (code, exp, contact),
             )
 
-    print(f"\n[KÒD KONFIMASYON POU {contact}] ---> {code}\n")
-    return jsonify({"message": "Kòd voye!", "demo_code": code})
+    if "@" in contact:
+        sent, reason = send_otp_email(contact, code)
+        if sent:
+            return jsonify({"message": "Kòd verifikasyon an voye sou imel ou! Tcheke Inbox oswa Spam."})
+        if not RESEND_API_KEY and not USE_POSTGRES:
+            return jsonify({"message": "Kòd tès (lokal sèlman)", "demo_code": code})
+        return jsonify({"error": f"Imel la pa t ka ale: {reason}"}), 502
+
+    print(f"\n[KÒD KONFIMASYON POU {contact}] ---> {code}\n", flush=True)
+    return jsonify({"message": "Kòd tès pare", "demo_code": code})
 
 
 @app.route("/api/verify-code", methods=["POST"])

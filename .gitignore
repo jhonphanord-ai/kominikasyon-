@@ -1,0 +1,25 @@
+# Python / Flask
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+venv/
+.venv/
+env/
+
+# Baz done lokal & upload tanporè
+*.db
+*.sqlite3
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Sekrè & anviwònman lokal
+.env
+.env.*
+
+# Sistèm & editè
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

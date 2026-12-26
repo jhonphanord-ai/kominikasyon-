@@ -1,0 +1,512 @@
+import os
+import random
+import time
+import sqlite3
+from urllib.parse import urlparse
+from flask import Flask, render_template, request, jsonify, session
+from flask_socketio import SocketIO, emit, join_room
+
+try:
+    import psycopg2
+    from psycopg2.extras import RealDictCursor
+except ImportError:
+    psycopg2 = None
+    RealDictCursor = None
+
+app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY", "kle_sekre_tes_lokal_2026")
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+
+socketio = SocketIO(app, cors_allowed_origins="*", async_mode="threading")
+
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+USE_POSTGRES = bool(DATABASE_URL)
+
+DB_NAME = "chat_app.db"
+UPLOAD_FOLDER = "static/uploads"
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+
+class DBWrapper:
+    def __init__(self, conn, is_postgres):
+        self.conn = conn
+        self.is_postgres = is_postgres
+
+    def _sql(self, query):
+        if self.is_postgres:
+            return query.replace("?", "%s")
+        return query
+
+    def execute(self, query, params=()):
+        sql = self._sql(query)
+        if self.is_postgres:
+            cur = self.conn.cursor(cursor_factory=RealDictCursor)
+            cur.execute(sql, params)
+            return cur
+        return self.conn.execute(sql, params)
+
+    def commit(self):
+        self.conn.commit()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if exc_type:
+            self.conn.rollback()
+        else:
+            self.conn.commit()
+        self.conn.close()
+
+
+def get_db():
+    if USE_POSTGRES:
+        if psycopg2 is None:
+            raise RuntimeError("Enstale psycopg2-binary pou itilize DATABASE_URL")
+        parsed = urlparse(DATABASE_URL)
+        sslmode = "require" if parsed.hostname not in {"localhost", "127.0.0.1", None} else "disable"
+        conn = psycopg2.connect(DATABASE_URL, sslmode=sslmode)
+        return DBWrapper(conn, True)
+
+    conn = sqlite3.connect(DB_NAME)
+    conn.row_factory = sqlite3.Row
+    return DBWrapper(conn, False)
+
+
+def init_db():
+    with get_db() as db:
+        if USE_POSTGRES:
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS users (
+                    contact TEXT PRIMARY KEY,
+                    name TEXT,
+                    pic TEXT,
+                    otp TEXT,
+                    otp_exp DOUBLE PRECISION
+                )
+            """)
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS friend_requests (
+                    id SERIAL PRIMARY KEY,
+                    sender TEXT,
+                    receiver TEXT,
+                    status TEXT,
+                    UNIQUE(sender, receiver)
+                )
+            """)
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS messages (
+                    id SERIAL PRIMARY KEY,
+                    sender TEXT,
+                    receiver TEXT,
+                    text TEXT,
+                    timestamp DOUBLE PRECISION,
+                    deleted_by_sender INTEGER DEFAULT 0,
+                    deleted_by_receiver INTEGER DEFAULT 0,
+                    is_read INTEGER DEFAULT 0
+                )
+            """)
+        else:
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS users (
+                    contact TEXT PRIMARY KEY,
+                    name TEXT,
+                    pic TEXT,
+                    otp TEXT,
+                    otp_exp REAL
+                )
+            """)
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS friend_requests (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    sender TEXT,
+                    receiver TEXT,
+                    status TEXT,
+                    UNIQUE(sender, receiver)
+                )
+            """)
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS messages (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    sender TEXT,
+                    receiver TEXT,
+                    text TEXT,
+                    timestamp REAL,
+                    deleted_by_sender INTEGER DEFAULT 0,
+                    deleted_by_receiver INTEGER DEFAULT 0,
+                    is_read INTEGER DEFAULT 0
+                )
+            """)
+            cols = [r["name"] for r in db.execute("PRAGMA table_info(messages)").fetchall()]
+            if "deleted_by_sender" not in cols:
+                db.execute("ALTER TABLE messages ADD COLUMN deleted_by_sender INTEGER DEFAULT 0")
+            if "deleted_by_receiver" not in cols:
+                db.execute("ALTER TABLE messages ADD COLUMN deleted_by_receiver INTEGER DEFAULT 0")
+            if "is_read" not in cols:
+                db.execute("ALTER TABLE messages ADD COLUMN is_read INTEGER DEFAULT 1")
+
+
+init_db()
+
+
+@app.route("/")
+def index():
+    return render_template("index.html")
+
+
+@app.route("/api/send-code", methods=["POST"])
+def send_code():
+    data = request.get_json(silent=True) or {}
+    contact = data.get("contact", "").strip().lower()
+    if not contact:
+        return jsonify({"error": "Antre imel oswa nimewo telefòn"}), 400
+
+    code = str(random.randint(100000, 999999))
+    exp = time.time() + 300
+
+    with get_db() as db:
+        user = db.execute("SELECT * FROM users WHERE contact = ?", (contact,)).fetchone()
+        if not user:
+            default_name = contact.split("@")[0] if "@" in contact else contact
+            db.execute(
+                "INSERT INTO users (contact, name, pic, otp, otp_exp) VALUES (?, ?, ?, ?, ?)",
+                (contact, default_name, "", code, exp),
+            )
+        else:
+            db.execute(
+                "UPDATE users SET otp = ?, otp_exp = ? WHERE contact = ?",
+                (code, exp, contact),
+            )
+
+    print(f"\n[KÒD KONFIMASYON POU {contact}] ---> {code}\n")
+    return jsonify({"message": "Kòd voye!", "demo_code": code})
+
+
+@app.route("/api/verify-code", methods=["POST"])
+def verify_code():
+    data = request.get_json(silent=True) or {}
+    contact = data.get("contact", "").strip().lower()
+    code = data.get("code", "").strip()
+
+    with get_db() as db:
+        user = db.execute("SELECT * FROM users WHERE contact = ?", (contact,)).fetchone()
+        if not user or user["otp"] != code or time.time() > user["otp_exp"]:
+            return jsonify({"error": "Kòd la pa bon oswa li ekspire"}), 401
+
+        db.execute("UPDATE users SET otp = NULL WHERE contact = ?", (contact,))
+
+    session["user"] = contact
+    return jsonify({
+        "contact": user["contact"],
+        "name": user["name"],
+        "pic": user["pic"],
+    })
+
+
+@app.route("/api/me")
+def get_me():
+    contact = session.get("user")
+    if not contact:
+        return jsonify({"error": "Pa konekte"}), 401
+    with get_db() as db:
+        user = db.execute(
+            "SELECT contact, name, pic FROM users WHERE contact = ?", (contact,)
+        ).fetchone()
+        if not user:
+            return jsonify({"error": "Pa jwenn itilizatè"}), 404
+        return jsonify(dict(user))
+
+
+@app.route("/api/logout", methods=["POST"])
+def logout():
+    session.clear()
+    return jsonify({"ok": True})
+
+
+@app.route("/api/profile", methods=["POST"])
+def update_profile():
+    contact = session.get("user")
+    if not contact:
+        return jsonify({"error": "Pa konekte"}), 401
+
+    name = request.form.get("name", "").strip()
+    pic_url = None
+
+    if "photo" in request.files:
+        f = request.files["photo"]
+        if f.filename:
+            ext = os.path.splitext(f.filename)[1].lower()
+            safe_contact = contact.replace("@", "_").replace("+", "").replace(" ", "")
+            filename = f"{safe_contact}_{int(time.time())}{ext}"
+            filepath = os.path.join(UPLOAD_FOLDER, filename)
+            f.save(filepath)
+            pic_url = f"/{filepath}"
+
+    with get_db() as db:
+        if name and pic_url:
+            db.execute(
+                "UPDATE users SET name = ?, pic = ? WHERE contact = ?",
+                (name, pic_url, contact),
+            )
+        elif name:
+            db.execute("UPDATE users SET name = ? WHERE contact = ?", (name, contact))
+        elif pic_url:
+            db.execute("UPDATE users SET pic = ? WHERE contact = ?", (pic_url, contact))
+        user = db.execute(
+            "SELECT contact, name, pic FROM users WHERE contact = ?", (contact,)
+        ).fetchone()
+    return jsonify(dict(user))
+
+
+@app.route("/api/friends-data")
+def friends_data():
+    me = session.get("user")
+    if not me:
+        return jsonify({"error": "Pa konekte"}), 401
+
+    with get_db() as db:
+        incoming = db.execute(
+            """
+            SELECT u.contact, u.name, u.pic
+            FROM friend_requests f
+            JOIN users u ON f.sender = u.contact
+            WHERE f.receiver = ? AND f.status = 'pending'
+            """,
+            (me,),
+        ).fetchall()
+
+        friends = db.execute(
+            """
+            SELECT u.contact, u.name, u.pic,
+                   (SELECT COUNT(*) FROM messages m
+                    WHERE m.sender = u.contact
+                      AND m.receiver = ?
+                      AND m.is_read = 0
+                      AND m.deleted_by_receiver = 0) AS unread_count
+            FROM friend_requests f
+            JOIN users u ON (CASE WHEN f.sender = ? THEN f.receiver ELSE f.sender END) = u.contact
+            WHERE (f.sender = ? OR f.receiver = ?) AND f.status = 'accepted'
+            """,
+            (me, me, me, me),
+        ).fetchall()
+
+    return jsonify({
+        "incoming": [dict(r) for r in incoming],
+        "friends": [dict(r) for r in friends],
+    })
+
+
+@app.route("/api/friend-request", methods=["POST"])
+def friend_request():
+    me = session.get("user")
+    if not me:
+        return jsonify({"error": "Pa konekte"}), 401
+
+    data = request.get_json(silent=True) or {}
+    target = data.get("target", "").strip().lower()
+    action = data.get("action", "").strip().lower()
+
+    if not target or action not in {"send", "accept", "reject"}:
+        return jsonify({"error": "Done pa konplè oswa aksyon pa valid"}), 400
+
+    with get_db() as db:
+        if action == "send":
+            if target == me:
+                return jsonify({"error": "Ou pa ka ajoute tèt ou"}), 400
+
+            target_user = db.execute(
+                "SELECT contact FROM users WHERE contact = ?", (target,)
+            ).fetchone()
+            if not target_user:
+                return jsonify({"error": "Itilizatè sa a poko anrejistre"}), 404
+
+            existing = db.execute(
+                """
+                SELECT status FROM friend_requests
+                WHERE (sender = ? AND receiver = ?) OR (sender = ? AND receiver = ?)
+                """,
+                (me, target, target, me),
+            ).fetchone()
+            if existing:
+                return jsonify({"error": f"Gen deja yon relasyon ({existing['status']})"}), 409
+
+            db.execute(
+                "INSERT INTO friend_requests (sender, receiver, status) VALUES (?, ?, 'pending')",
+                (me, target),
+            )
+            socketio.emit("friend_request", {"from": me, "to": target}, room=target)
+            return jsonify({"message": "Demand zanmi voye!"})
+
+        if action == "accept":
+            cur = db.execute(
+                """
+                UPDATE friend_requests
+                SET status = 'accepted'
+                WHERE sender = ? AND receiver = ? AND status = 'pending'
+                """,
+                (target, me),
+            )
+            if cur.rowcount == 0:
+                return jsonify({"error": "Pa gen demand annatant pou aksepte"}), 404
+            socketio.emit(
+                "friend_request_update",
+                {"from": target, "to": me, "status": "accepted"},
+                room=target,
+            )
+            return jsonify({"message": "Nou zanmi kounye a!"})
+
+        cur = db.execute(
+            "DELETE FROM friend_requests WHERE sender = ? AND receiver = ?",
+            (target, me),
+        )
+        if cur.rowcount == 0:
+            return jsonify({"error": "Pa gen demand pou refize"}), 404
+        return jsonify({"message": "Demand refize"})
+
+
+@app.route("/api/messages/<friend>")
+def get_messages(friend):
+    me = session.get("user")
+    if not me:
+        return jsonify({"error": "Pa konekte"}), 401
+
+    friend = friend.strip().lower()
+    with get_db() as db:
+        db.execute(
+            """
+            UPDATE messages
+            SET is_read = 1
+            WHERE sender = ? AND receiver = ? AND is_read = 0
+            """,
+            (friend, me),
+        )
+
+        msgs = db.execute(
+            """
+            SELECT id, sender, receiver, text, timestamp
+            FROM messages
+            WHERE (
+                (sender = ? AND receiver = ? AND deleted_by_sender = 0)
+                OR
+                (sender = ? AND receiver = ? AND deleted_by_receiver = 0)
+            )
+            ORDER BY timestamp ASC
+            """,
+            (me, friend, friend, me),
+        ).fetchall()
+    return jsonify([dict(m) for m in msgs])
+
+
+@app.route("/api/messages/mark-read/<friend>", methods=["POST"])
+def mark_read(friend):
+    me = session.get("user")
+    if not me:
+        return jsonify({"error": "Pa konekte"}), 401
+
+    friend = friend.strip().lower()
+    with get_db() as db:
+        db.execute(
+            """
+            UPDATE messages
+            SET is_read = 1
+            WHERE sender = ? AND receiver = ? AND is_read = 0
+            """,
+            (friend, me),
+        )
+    return jsonify({"ok": True})
+
+
+@app.route("/api/messages/<int:msg_id>", methods=["DELETE"])
+def delete_message(msg_id):
+    me = session.get("user")
+    if not me:
+        return jsonify({"error": "Pa konekte"}), 401
+
+    with get_db() as db:
+        msg = db.execute(
+            "SELECT id, sender, receiver, deleted_by_sender, deleted_by_receiver FROM messages WHERE id = ?",
+            (msg_id,),
+        ).fetchone()
+        if not msg:
+            return jsonify({"error": "Mesaj la pa egziste"}), 404
+
+        if me == msg["sender"]:
+            db.execute("UPDATE messages SET deleted_by_sender = 1 WHERE id = ?", (msg_id,))
+        elif me == msg["receiver"]:
+            db.execute("UPDATE messages SET deleted_by_receiver = 1 WHERE id = ?", (msg_id,))
+        else:
+            return jsonify({"error": "Ou pa gen dwa efase mesaj sa a"}), 403
+
+        updated = db.execute(
+            "SELECT deleted_by_sender, deleted_by_receiver FROM messages WHERE id = ?",
+            (msg_id,),
+        ).fetchone()
+        if updated["deleted_by_sender"] and updated["deleted_by_receiver"]:
+            db.execute("DELETE FROM messages WHERE id = ?", (msg_id,))
+
+    socketio.emit("message_deleted", {"id": msg_id, "by": me}, room=me)
+    return jsonify({"ok": True, "id": msg_id})
+
+
+@socketio.on("join")
+def on_join(data):
+    contact = (data or {}).get("contact", "").strip().lower()
+    if contact:
+        join_room(contact)
+
+
+@socketio.on("send_message")
+def on_send_message(data):
+    data = data or {}
+    sender = (session.get("user") or data.get("from") or "").strip().lower()
+    receiver = (data.get("to") or "").strip().lower()
+    text = (data.get("text") or "").strip()
+
+    if not sender or not receiver or not text:
+        emit("message_error", {"error": "Done mesaj pa konplè oswa sesyon ekspire."})
+        return
+
+    ts = time.time()
+    with get_db() as db:
+        is_friend = db.execute(
+            """
+            SELECT 1 FROM friend_requests
+            WHERE status = 'accepted'
+              AND ((sender = ? AND receiver = ?) OR (sender = ? AND receiver = ?))
+            """,
+            (sender, receiver, receiver, sender),
+        ).fetchone()
+        if not is_friend:
+            emit("message_error", {"error": "Ou dwe zanmi ak moun sa a pou w voye mesaj."})
+            return
+
+        if USE_POSTGRES:
+            row = db.execute(
+                """
+                INSERT INTO messages (sender, receiver, text, timestamp, deleted_by_sender, deleted_by_receiver, is_read)
+                VALUES (?, ?, ?, ?, 0, 0, 0)
+                RETURNING id
+                """,
+                (sender, receiver, text, ts),
+            ).fetchone()
+            msg_id = row["id"]
+        else:
+            cur = db.execute(
+                """
+                INSERT INTO messages (sender, receiver, text, timestamp, deleted_by_sender, deleted_by_receiver, is_read)
+                VALUES (?, ?, ?, ?, 0, 0, 0)
+                """,
+                (sender, receiver, text, ts),
+            )
+            msg_id = cur.lastrowid
+
+    payload = {"id": msg_id, "sender": sender, "receiver": receiver, "text": text, "timestamp": ts}
+    emit("new_message", payload, room=receiver)
+    emit("new_message", payload, room=sender)
+
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 5000))
+    print(f"Aplikasyon an louvri sou: http://127.0.0.1:{port}")
+    socketio.run(app, host="0.0.0.0", port=port, debug=not USE_POSTGRES)

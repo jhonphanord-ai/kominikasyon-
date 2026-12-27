@@ -1,11 +1,9 @@
-import json
 import os
 import random
 import time
 import sqlite3
 from urllib.parse import urlparse
-from urllib.request import Request, urlopen
-from urllib.error import URLError, HTTPError
+import requests
 from flask import Flask, render_template, request, jsonify, session
 from flask_socketio import SocketIO, emit, join_room
 
@@ -26,8 +24,9 @@ socketio = SocketIO(app, cors_allowed_origins="*", async_mode="threading")
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 USE_POSTGRES = bool(DATABASE_URL)
 
-RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "").strip()
-EMAIL_FROM = os.environ.get("EMAIL_FROM", "onboarding@resend.dev").strip()
+BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "").strip()
+BREVO_SENDER_EMAIL = os.environ.get("BREVO_SENDER_EMAIL", "jhonphanordb@gmail.com").strip()
+BREVO_SENDER_NAME = os.environ.get("BREVO_SENDER_NAME", "kersonkominikasyon").strip()
 
 DB_NAME = "chat_app.db"
 UPLOAD_FOLDER = "static/uploads"
@@ -156,48 +155,41 @@ def init_db():
 init_db()
 
 
-def send_otp_email(to_email: str, code: str) -> tuple[bool, str]:
-    """Voye OTP via Resend HTTP API (evite blokaj SMTP sou Render)."""
-    if not RESEND_API_KEY:
-        print(f"\n[OTP TÈS - PA GEN RESEND_API_KEY] {to_email} ---> {code}\n", flush=True)
-        return False, "Pa gen RESEND_API_KEY konfigire"
-
-    payload = {
-        "from": EMAIL_FROM,
-        "to": [to_email],
-        "subject": "Kòd verifikasyon chat ou",
-        "html": (
-            f"<div style='font-family:sans-serif;line-height:1.5'>"
-            f"<h2>Kòd verifikasyon ou</h2>"
-            f"<p>Antre kòd sa a pou w konekte (li ekspire nan 5 minit):</p>"
-            f"<p style='font-size:24px;font-weight:bold;letter-spacing:4px'>{code}</p>"
-            f"</div>"
-        ),
-    }
-
-    req = Request(
-        "https://api.resend.com/emails",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Authorization": f"Bearer {RESEND_API_KEY}",
-            "Content-Type": "application/json",
-            "User-Agent": "FlaskChatApp/1.0",
-        },
-        method="POST",
-    )
+def send_verification_email(recipient_email: str, code: str) -> tuple[bool, str]:
+    if not BREVO_API_KEY:
+        print(f"\n[FALLBACK LOCAL - KÒD KONFIMASYON POU {recipient_email}] ---> {code}\n")
+        return True, "Kòd voye (mòd lokal)"
 
     try:
-        with urlopen(req, timeout=5) as resp:
-            if 200 <= resp.status < 300:
-                return True, "OK"
-            return False, f"HTTP {resp.status}"
-    except HTTPError as e:
-        body = e.read().decode("utf-8", errors="ignore")
-        print(f"[RESEND HTTPError] {e.code}: {body}", flush=True)
-        return False, f"Erè sèvis imel ({e.code})"
-    except (URLError, TimeoutError, Exception) as e:
-        print(f"[RESEND ERROR] {e}", flush=True)
-        return False, "Pa kapab kontakte sèvis imel la kounye a"
+        resp = requests.post(
+            "https://api.brevo.com/v3/smtp/email",
+            headers={
+                "accept": "application/json",
+                "api-key": BREVO_API_KEY,
+                "content-type": "application/json",
+            },
+            json={
+                "sender": {"name": BREVO_SENDER_NAME, "email": BREVO_SENDER_EMAIL},
+                "to": [{"email": recipient_email}],
+                "subject": "Kòd konfimasyon kont ou",
+                "htmlContent": (
+                    f"<div style='font-family:sans-serif;line-height:1.5'>"
+                    f"<h3>Kòd konfimasyon ou</h3>"
+                    f"<p>Men kòd 6 chif pou konfime imel ou a: "
+                    f"<strong style='font-size:20px;letter-spacing:3px'>{code}</strong></p>"
+                    f"<p>Kòd sa a ekspire nan 5 minit.</p>"
+                    f"</div>"
+                ),
+            },
+            timeout=15,
+        )
+        if resp.status_code in (200, 201, 202):
+            return True, "Kòd konfimasyon voye nan imel ou!"
+        print(f"[BREVO ERROR {resp.status_code}] {resp.text}")
+        return False, "Pa kapab voye imel konfimasyon an kounye a."
+    except requests.RequestException as exc:
+        print(f"[BREVO REQUEST ERROR] {exc}")
+        return False, "Erè rezo lè n ap voye imel la."
 
 
 @app.route("/")
@@ -209,8 +201,8 @@ def index():
 def send_code():
     data = request.get_json(silent=True) or {}
     contact = data.get("contact", "").strip().lower()
-    if not contact:
-        return jsonify({"error": "Antre imel oswa nimewo telefòn"}), 400
+    if not contact or "@" not in contact:
+        return jsonify({"error": "Antre yon adrès imel valid"}), 400
 
     code = str(random.randint(100000, 999999))
     exp = time.time() + 300
@@ -218,7 +210,7 @@ def send_code():
     with get_db() as db:
         user = db.execute("SELECT * FROM users WHERE contact = ?", (contact,)).fetchone()
         if not user:
-            default_name = contact.split("@")[0] if "@" in contact else contact
+            default_name = contact.split("@")[0]
             db.execute(
                 "INSERT INTO users (contact, name, pic, otp, otp_exp) VALUES (?, ?, ?, ?, ?)",
                 (contact, default_name, "", code, exp),
@@ -229,16 +221,11 @@ def send_code():
                 (code, exp, contact),
             )
 
-    if "@" in contact:
-        sent, reason = send_otp_email(contact, code)
-        if sent:
-            return jsonify({"message": "Kòd verifikasyon an voye sou imel ou! Tcheke Inbox oswa Spam."})
-        if not RESEND_API_KEY and not USE_POSTGRES:
-            return jsonify({"message": "Kòd tès (lokal sèlman)", "demo_code": code})
-        return jsonify({"error": f"Imel la pa t ka ale: {reason}"}), 502
+    sent, msg = send_verification_email(contact, code)
+    if not sent:
+        return jsonify({"error": msg}), 502
 
-    print(f"\n[KÒD KONFIMASYON POU {contact}] ---> {code}\n", flush=True)
-    return jsonify({"message": "Kòd tès pare", "demo_code": code})
+    return jsonify({"message": msg})
 
 
 @app.route("/api/verify-code", methods=["POST"])
@@ -489,9 +476,12 @@ def delete_message(msg_id):
         if not msg:
             return jsonify({"error": "Mesaj la pa egziste"}), 404
 
-        if me == msg["sender"]:
+        sender = msg["sender"]
+        receiver = msg["receiver"]
+
+        if me == sender:
             db.execute("UPDATE messages SET deleted_by_sender = 1 WHERE id = ?", (msg_id,))
-        elif me == msg["receiver"]:
+        elif me == receiver:
             db.execute("UPDATE messages SET deleted_by_receiver = 1 WHERE id = ?", (msg_id,))
         else:
             return jsonify({"error": "Ou pa gen dwa efase mesaj sa a"}), 403
@@ -503,13 +493,16 @@ def delete_message(msg_id):
         if updated["deleted_by_sender"] and updated["deleted_by_receiver"]:
             db.execute("DELETE FROM messages WHERE id = ?", (msg_id,))
 
-    socketio.emit("message_deleted", {"id": msg_id, "by": me}, room=me)
+    event_payload = {"id": msg_id, "by": me}
+    socketio.emit("message_deleted", event_payload, room=sender)
+    if receiver != sender:
+        socketio.emit("message_deleted", event_payload, room=receiver)
     return jsonify({"ok": True, "id": msg_id})
 
 
 @socketio.on("join")
 def on_join(data):
-    contact = (data or {}).get("contact", "").strip().lower()
+    contact = (session.get("user") or (data or {}).get("contact") or "").strip().lower()
     if contact:
         join_room(contact)
 

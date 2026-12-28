@@ -18,6 +18,7 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "kle_sekre_tes_lokal_2026")
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SECURE"] = bool(os.environ.get("RENDER"))
 
 socketio = SocketIO(app, cors_allowed_origins="*", async_mode="threading")
 
@@ -69,9 +70,13 @@ def get_db():
     if USE_POSTGRES:
         if psycopg2 is None:
             raise RuntimeError("Enstale psycopg2-binary pou itilize DATABASE_URL")
-        parsed = urlparse(DATABASE_URL)
-        sslmode = "require" if parsed.hostname not in {"localhost", "127.0.0.1", None} else "disable"
-        conn = psycopg2.connect(DATABASE_URL, sslmode=sslmode)
+        normalized_url = DATABASE_URL
+        if normalized_url.startswith("postgres://"):
+            normalized_url = "postgresql://" + normalized_url[len("postgres://"):]
+        parsed = urlparse(normalized_url)
+        host = (parsed.hostname or "").lower()
+        sslmode = "disable" if host in {"localhost", "127.0.0.1", ""} else "require"
+        conn = psycopg2.connect(normalized_url, sslmode=sslmode)
         return DBWrapper(conn, True)
 
     conn = sqlite3.connect(DB_NAME)
@@ -282,6 +287,8 @@ def update_profile():
         f = request.files["photo"]
         if f.filename:
             ext = os.path.splitext(f.filename)[1].lower()
+            if ext not in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
+                return jsonify({"error": "Fòma imaj la pa sipòte"}), 400
             safe_contact = contact.replace("@", "_").replace("+", "").replace(" ", "")
             filename = f"{safe_contact}_{int(time.time())}{ext}"
             filepath = os.path.join(UPLOAD_FOLDER, filename)
@@ -502,7 +509,7 @@ def delete_message(msg_id):
 
 @socketio.on("join")
 def on_join(data):
-    contact = (session.get("user") or (data or {}).get("contact") or "").strip().lower()
+    contact = (session.get("user") or "").strip().lower()
     if contact:
         join_room(contact)
 
@@ -510,7 +517,7 @@ def on_join(data):
 @socketio.on("send_message")
 def on_send_message(data):
     data = data or {}
-    sender = (session.get("user") or data.get("from") or "").strip().lower()
+    sender = (session.get("user") or "").strip().lower()
     receiver = (data.get("to") or "").strip().lower()
     text = (data.get("text") or "").strip()
 

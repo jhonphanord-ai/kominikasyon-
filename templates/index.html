@@ -212,7 +212,6 @@
           <img id="my-pic" class="avatar" src="https://via.placeholder.com/48">
           <div>
             <strong id="my-name"></strong><br>
-            <small id="my-contact"></small><br>
             <small style="color:#1877f2;">Pwofil mwen ▾</small>
           </div>
         </div>
@@ -298,7 +297,7 @@
       <input
         type="text"
         id="friend-contact"
-        placeholder="Tape non oswa imel moun nan pou chache..."
+        placeholder="Tape non moun nan pou chache..."
         onfocus="searchUsers()"
         oninput="debouncedSearchUsers()"
         autocomplete="off"
@@ -331,6 +330,13 @@
   let activeFriend = null;
   let currentAnnouncement = null;
   let searchTimer = null;
+
+  function formatDisplayName(name, contact) {
+    const clean = (name || "").trim();
+    if (clean && !clean.includes("@")) return clean;
+    const base = clean || (contact || "").trim();
+    return base.includes("@") ? base.split("@")[0] : base;
+  }
 
   function isAdmin() {
     return (currentUser?.contact || "").toLowerCase() === ADMIN_EMAIL;
@@ -389,6 +395,7 @@
 
     box.innerHTML = "";
     users.forEach((u) => {
+      const label = formatDisplayName(u.name, u.contact);
       const row = document.createElement("div");
       row.className = "suggestion-row";
 
@@ -405,8 +412,7 @@
         <div class="suggestion-meta">
           <img class="avatar" src="${u.pic || 'https://via.placeholder.com/48'}" style="width:36px; height:36px;">
           <div>
-            <strong>${u.name}</strong><br>
-            <small style="color:#65676b;">${u.contact}</small>
+            <strong>${label}</strong>
           </div>
         </div>
         ${actionHtml}
@@ -542,9 +548,9 @@
   function showApp() {
     document.getElementById("auth-section").classList.add("hidden");
     document.getElementById("app-section").classList.remove("hidden");
-    document.getElementById("my-name").textContent = currentUser.name;
-    document.getElementById("my-contact").textContent = currentUser.contact;
-    document.getElementById("edit-name").value = currentUser.name;
+    const myLabel = formatDisplayName(currentUser.name, currentUser.contact);
+    document.getElementById("my-name").textContent = myLabel;
+    document.getElementById("edit-name").value = myLabel;
     if (currentUser.pic) document.getElementById("my-pic").src = currentUser.pic;
     applyAdminPermissions();
     socket.emit("join", { contact: currentUser.contact });
@@ -566,7 +572,7 @@
     const res = await fetch("/api/profile", { method: "POST", body: form });
     if (res.ok) {
       currentUser = await res.json();
-      document.getElementById("my-name").textContent = currentUser.name;
+      document.getElementById("my-name").textContent = formatDisplayName(currentUser.name, currentUser.contact);
       if (currentUser.pic) document.getElementById("my-pic").src = currentUser.pic;
       alert("Pwofil mete ajou!");
     }
@@ -626,9 +632,10 @@
     const incDiv = document.getElementById("incoming-list");
     incDiv.innerHTML = incomingTotal ? "" : "<small>Pa gen demand</small>";
     data.incoming.forEach(u => {
+      const label = formatDisplayName(u.name, u.contact);
       incDiv.innerHTML += `
         <div style="display:flex; justify-content:space-between; align-items:center; margin:6px 0;">
-          <span>${u.name}</span>
+          <span>${label}</span>
           <div>
             <button onclick="respondRequest('${u.contact}', 'accept')">Aksepte</button>
             <button class="danger" onclick="respondRequest('${u.contact}', 'reject')">Refize</button>
@@ -639,6 +646,7 @@
     const frDiv = document.getElementById("friends-list");
     frDiv.innerHTML = data.friends.length ? "" : "<small>Pa gen zanmi ankò</small>";
     data.friends.forEach(u => {
+      const label = formatDisplayName(u.name, u.contact);
       const div = document.createElement("div");
       div.className = "friend-item" + (activeFriend === u.contact ? " active" : "");
       const unreadHtml = u.unread_count > 0
@@ -648,9 +656,9 @@
         <div class="friend-left">
           ${unreadHtml}
           <img class="avatar" src="${u.pic || 'https://via.placeholder.com/48'}">
-          <span>${u.name}</span>
+          <span>${label}</span>
         </div>`;
-      div.onclick = () => openChat(u);
+      div.onclick = () => openChat({ ...u, name: label });
       frDiv.appendChild(div);
     });
   }
@@ -659,7 +667,8 @@
     activeFriend = friend.contact;
     closeSocialModal();
 
-    document.getElementById("chat-header").textContent = "Chat ak " + friend.name;
+    const label = formatDisplayName(friend.name, friend.contact);
+    document.getElementById("chat-header").textContent = "Chat ak " + label;
     document.getElementById("announcement-board").classList.add("hidden");
     document.getElementById("chat-area").classList.remove("hidden");
     document.getElementById("btn-back-board").classList.remove("hidden");

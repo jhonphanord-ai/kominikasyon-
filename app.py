@@ -3,6 +3,7 @@ import random
 import time
 import sqlite3
 from urllib.parse import urlparse
+import requests
 from flask import Flask, render_template, request, jsonify, session
 from flask_socketio import SocketIO, emit, join_room
 
@@ -17,12 +18,24 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "kle_sekre_tes_lokal_2026")
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SECURE"] = bool(os.environ.get("RENDER"))
 
-socketio = SocketIO(app, cors_allowed_origins="*", async_mode="threading")
+socketio = SocketIO(
+    app,
+    cors_allowed_origins="*",
+    async_mode="threading",
+    ping_timeout=60,
+    ping_interval=25,
+)
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 USE_POSTGRES = bool(DATABASE_URL)
+
 ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "jhonphanord@gmail.com").strip().lower()
+
+BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "").strip()
+BREVO_SENDER_EMAIL = os.environ.get("BREVO_SENDER_EMAIL", "jhonphanordb@gmail.com").strip()
+BREVO_SENDER_NAME = os.environ.get("BREVO_SENDER_NAME", "kersonkominikasyon").strip()
 
 DB_NAME = "chat_app.db"
 UPLOAD_FOLDER = "static/uploads"
@@ -65,9 +78,13 @@ def get_db():
     if USE_POSTGRES:
         if psycopg2 is None:
             raise RuntimeError("Enstale psycopg2-binary pou itilize DATABASE_URL")
-        parsed = urlparse(DATABASE_URL)
-        sslmode = "require" if parsed.hostname not in {"localhost", "127.0.0.1", None} else "disable"
-        conn = psycopg2.connect(DATABASE_URL, sslmode=sslmode)
+        normalized_url = DATABASE_URL
+        if normalized_url.startswith("postgres://"):
+            normalized_url = "postgresql://" + normalized_url[len("postgres://"):]
+        parsed = urlparse(normalized_url)
+        host = (parsed.hostname or "").lower()
+        sslmode = "disable" if host in {"localhost", "127.0.0.1", ""} else "require"
+        conn = psycopg2.connect(normalized_url, sslmode=sslmode)
         return DBWrapper(conn, True)
 
     conn = sqlite3.connect(DB_NAME)
@@ -169,6 +186,48 @@ def init_db():
 init_db()
 
 
+def send_verification_email(recipient_email: str, code: str) -> tuple[bool, str]:
+    if not BREVO_API_KEY:
+        print(f"\n[FALLBACK LOCAL - KÒD KONFIMASYON POU {recipient_email}] ---> {code}\n")
+        return True, "Kòd voye (mòd lokal)"
+
+    try:
+        resp = requests.post(
+            "https://api.brevo.com/v3/smtp/email",
+            headers={
+                "accept": "application/json",
+                "api-key": BREVO_API_KEY,
+                "content-type": "application/json",
+            },
+            json={
+                "sender": {"name": BREVO_SENDER_NAME, "email": BREVO_SENDER_EMAIL},
+                "to": [{"email": recipient_email}],
+                "subject": "Kòd konfimasyon kont ou",
+                "htmlContent": (
+                    f"<div style='font-family:sans-serif;line-height:1.5'>"
+                    f"<h3>Kòd konfimasyon ou</h3>"
+                    f"<p>Men kòd 6 chif pou konfime imel ou a: "
+                    f"<strong style='font-size:20px;letter-spacing:3px'>{code}</strong></p>"
+                    f"<p>Kòd sa a ekspire nan 5 minit.</p>"
+                    f"</div>"
+                ),
+            },
+            timeout=15,
+        )
+        if resp.status_code in (200, 201, 202):
+            return True, "Kòd konfimasyon voye nan imel ou!"
+        print(f"[BREVO ERROR {resp.status_code}] {resp.text}")
+        return False, "Pa kapab voye imel konfimasyon an kounye a."
+    except requests.RequestException as exc:
+        print(f"[BREVO REQUEST ERROR] {exc}")
+        return False, "Erè rezo lè n ap voye imel la."
+
+
+@app.route("/favicon.ico")
+def favicon():
+    return "", 204
+
+
 @app.route("/")
 def index():
     return render_template("index.html")
@@ -187,12 +246,12 @@ def get_announcement():
 
 @app.route("/api/announcement", methods=["POST"])
 def save_announcement():
-    me = session.get("user")
+    me = (session.get("user") or "").strip().lower()
     if not me:
         return jsonify({"error": "Pa konekte"}), 401
 
     if me != ADMIN_EMAIL:
-        return jsonify({"error": "Se jhonphanord@gmail.com sèlman ki ka chanje oswa modifye anons la."}), 403
+        return jsonify({"error": "Se jhonphanord@gmail.com sèlman ki ka modifye anons la."}), 403
 
     title = request.form.get("title", "").strip()
     body = request.form.get("body", "").strip()
@@ -203,6 +262,8 @@ def save_announcement():
         f = request.files["image"]
         if f.filename:
             ext = os.path.splitext(f.filename)[1].lower()
+            if ext not in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
+                return jsonify({"error": "Fòma imaj la pa sipòte"}), 400
             filename = f"anons_{int(time.time())}{ext}"
             filepath = os.path.join(UPLOAD_FOLDER, filename)
             f.save(filepath)
@@ -244,8 +305,8 @@ def save_announcement():
 def send_code():
     data = request.get_json(silent=True) or {}
     contact = data.get("contact", "").strip().lower()
-    if not contact:
-        return jsonify({"error": "Antre imel oswa nimewo telefòn"}), 400
+    if not contact or "@" not in contact:
+        return jsonify({"error": "Antre yon adrès imel valid"}), 400
 
     code = str(random.randint(100000, 999999))
     exp = time.time() + 300
@@ -253,7 +314,7 @@ def send_code():
     with get_db() as db:
         user = db.execute("SELECT * FROM users WHERE contact = ?", (contact,)).fetchone()
         if not user:
-            default_name = contact.split("@")[0] if "@" in contact else contact
+            default_name = contact.split("@")[0]
             db.execute(
                 "INSERT INTO users (contact, name, pic, otp, otp_exp) VALUES (?, ?, ?, ?, ?)",
                 (contact, default_name, "", code, exp),
@@ -264,8 +325,11 @@ def send_code():
                 (code, exp, contact),
             )
 
-    print(f"\n[KÒD KONFIMASYON POU {contact}] ---> {code}\n")
-    return jsonify({"message": "Kòd voye!", "demo_code": code})
+    sent, msg = send_verification_email(contact, code)
+    if not sent:
+        return jsonify({"error": msg}), 502
+
+    return jsonify({"message": msg})
 
 
 @app.route("/api/verify-code", methods=["POST"])
@@ -322,6 +386,8 @@ def update_profile():
         f = request.files["photo"]
         if f.filename:
             ext = os.path.splitext(f.filename)[1].lower()
+            if ext not in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
+                return jsonify({"error": "Fòma imaj la pa sipòte"}), 400
             safe_contact = contact.replace("@", "_").replace("+", "").replace(" ", "")
             filename = f"{safe_contact}_{int(time.time())}{ext}"
             filepath = os.path.join(UPLOAD_FOLDER, filename)
@@ -516,9 +582,12 @@ def delete_message(msg_id):
         if not msg:
             return jsonify({"error": "Mesaj la pa egziste"}), 404
 
-        if me == msg["sender"]:
+        sender = msg["sender"]
+        receiver = msg["receiver"]
+
+        if me == sender:
             db.execute("UPDATE messages SET deleted_by_sender = 1 WHERE id = ?", (msg_id,))
-        elif me == msg["receiver"]:
+        elif me == receiver:
             db.execute("UPDATE messages SET deleted_by_receiver = 1 WHERE id = ?", (msg_id,))
         else:
             return jsonify({"error": "Ou pa gen dwa efase mesaj sa a"}), 403
@@ -530,13 +599,16 @@ def delete_message(msg_id):
         if updated["deleted_by_sender"] and updated["deleted_by_receiver"]:
             db.execute("DELETE FROM messages WHERE id = ?", (msg_id,))
 
-    socketio.emit("message_deleted", {"id": msg_id, "by": me}, room=me)
+    event_payload = {"id": msg_id, "by": me}
+    socketio.emit("message_deleted", event_payload, room=sender)
+    if receiver != sender:
+        socketio.emit("message_deleted", event_payload, room=receiver)
     return jsonify({"ok": True, "id": msg_id})
 
 
 @socketio.on("join")
-def on_join(data):
-    contact = (data or {}).get("contact", "").strip().lower()
+def on_join(data=None):
+    contact = (session.get("user") or "").strip().lower()
     if contact:
         join_room(contact)
 
@@ -544,13 +616,15 @@ def on_join(data):
 @socketio.on("send_message")
 def on_send_message(data):
     data = data or {}
-    sender = (session.get("user") or data.get("from") or "").strip().lower()
+    sender = (session.get("user") or "").strip().lower()
     receiver = (data.get("to") or "").strip().lower()
     text = (data.get("text") or "").strip()
 
     if not sender or not receiver or not text:
         emit("message_error", {"error": "Done mesaj pa konplè oswa sesyon ekspire."})
         return
+
+    join_room(sender)
 
     ts = time.time()
     with get_db() as db:
@@ -588,7 +662,8 @@ def on_send_message(data):
 
     payload = {"id": msg_id, "sender": sender, "receiver": receiver, "text": text, "timestamp": ts}
     emit("new_message", payload, room=receiver)
-    emit("new_message", payload, room=sender)
+    if receiver != sender:
+        emit("new_message", payload, room=sender)
 
 
 if __name__ == "__main__":

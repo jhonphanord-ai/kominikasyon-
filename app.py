@@ -410,6 +410,68 @@ def update_profile():
     return jsonify(dict(user))
 
 
+@app.route("/api/users/search")
+def search_users():
+    me = (session.get("user") or "").strip().lower()
+    if not me:
+        return jsonify({"error": "Pa konekte"}), 401
+
+    q = (request.args.get("q") or "").strip().lower()
+    like_pattern = f"%{q}%"
+
+    with get_db() as db:
+        if q:
+            rows = db.execute(
+                """
+                SELECT contact, name, pic
+                FROM users
+                WHERE contact != ?
+                  AND (LOWER(contact) LIKE ? OR LOWER(name) LIKE ?)
+                ORDER BY name ASC, contact ASC
+                LIMIT 12
+                """,
+                (me, like_pattern, like_pattern),
+            ).fetchall()
+        else:
+            rows = db.execute(
+                """
+                SELECT contact, name, pic
+                FROM users
+                WHERE contact != ?
+                ORDER BY name ASC, contact ASC
+                LIMIT 12
+                """,
+                (me,),
+            ).fetchall()
+
+        rels = db.execute(
+            """
+            SELECT sender, receiver, status
+            FROM friend_requests
+            WHERE sender = ? OR receiver = ?
+            """,
+            (me, me),
+        ).fetchall()
+
+    rel_map = {}
+    for r in rels:
+        other = r["receiver"] if r["sender"] == me else r["sender"]
+        if r["status"] == "accepted":
+            rel_map[other] = "accepted"
+        elif r["sender"] == me:
+            rel_map[other] = "pending_sent"
+        else:
+            rel_map[other] = "pending_received"
+
+    results = []
+    for r in rows:
+        item = dict(r)
+        item["relation"] = rel_map.get(item["contact"], "none")
+        results.append(item)
+
+    return jsonify({"users": results})
+
+
 @app.route("/api/friends-data")
 def friends_data():
     me = session.get("user")

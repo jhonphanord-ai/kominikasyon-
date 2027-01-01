@@ -153,6 +153,38 @@
     }
     .menu-btn.active { background: #1877f2; color: white; }
     .panel { padding-top: 10px; border-top: 1px solid #e4e6eb; }
+
+    .suggestions-box {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: #fafafa;
+      margin-top: 6px;
+      margin-bottom: 10px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .suggestion-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-bottom: 1px solid #eceef2;
+      cursor: pointer;
+    }
+    .suggestion-row:last-child { border-bottom: none; }
+    .suggestion-row:hover { background: #e7f3ff; }
+    .suggestion-meta { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .suggestion-meta > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .status-pill {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #e4e6eb;
+      color: #4b4f56;
+      font-weight: bold;
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body>
@@ -263,7 +295,15 @@
     </div>
 
     <div id="panel-add-friend" class="panel hidden">
-      <input type="text" id="friend-contact" placeholder="Imel zanmi an">
+      <input
+        type="text"
+        id="friend-contact"
+        placeholder="Tape non oswa imel moun nan pou chache..."
+        onfocus="searchUsers()"
+        oninput="debouncedSearchUsers()"
+        autocomplete="off"
+      >
+      <div id="user-suggestions" class="suggestions-box hidden"></div>
       <button onclick="sendFriendRequest()">Voye Demand</button>
       <p id="friend-msg" style="font-size: 0.9em; color: green;"></p>
     </div>
@@ -290,6 +330,7 @@
   let currentUser = null;
   let activeFriend = null;
   let currentAnnouncement = null;
+  let searchTimer = null;
 
   function isAdmin() {
     return (currentUser?.contact || "").toLowerCase() === ADMIN_EMAIL;
@@ -322,6 +363,67 @@
       document.getElementById("panel-" + t).classList.toggle("hidden", !active);
       document.getElementById("btn-" + t).classList.toggle("active", active);
     });
+    if (tab === "add-friend") {
+      searchUsers();
+    }
+  }
+
+  function debouncedSearchUsers() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(searchUsers, 180);
+  }
+
+  async function searchUsers() {
+    const q = document.getElementById("friend-contact").value.trim().toLowerCase();
+    const box = document.getElementById("user-suggestions");
+    const res = await fetch(`/api/users/search?q=${encodeURIComponent(q)}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    const users = data.users || [];
+
+    if (!users.length) {
+      box.innerHTML = `<div style="padding:10px; color:#65676b; font-size:0.9em;">Pa gen okenn itilizatè ki koresponn.</div>`;
+      box.classList.remove("hidden");
+      return;
+    }
+
+    box.innerHTML = "";
+    users.forEach((u) => {
+      const row = document.createElement("div");
+      row.className = "suggestion-row";
+
+      let actionHtml = `<button type="button" style="padding:6px 10px; font-size:12px;">Chwazi</button>`;
+      if (u.relation === "accepted") {
+        actionHtml = `<span class="status-pill">Deja zanmi</span>`;
+      } else if (u.relation === "pending_sent") {
+        actionHtml = `<span class="status-pill">Demand voye</span>`;
+      } else if (u.relation === "pending_received") {
+        actionHtml = `<span class="status-pill">Demand annatant</span>`;
+      }
+
+      row.innerHTML = `
+        <div class="suggestion-meta">
+          <img class="avatar" src="${u.pic || 'https://via.placeholder.com/48'}" style="width:36px; height:36px;">
+          <div>
+            <strong>${u.name}</strong><br>
+            <small style="color:#65676b;">${u.contact}</small>
+          </div>
+        </div>
+        ${actionHtml}
+      `;
+
+      row.onclick = () => {
+        document.getElementById("friend-contact").value = u.contact;
+        document.getElementById("friend-msg").textContent = "";
+        if (u.relation === "none") {
+          sendFriendRequest(u.contact);
+        }
+      };
+
+      box.appendChild(row);
+    });
+
+    box.classList.remove("hidden");
   }
 
   function showAnnouncementBoard() {
@@ -470,9 +572,11 @@
     }
   }
 
-  async function sendFriendRequest() {
-    const target = document.getElementById("friend-contact").value.trim().toLowerCase();
+  async function sendFriendRequest(overrideTarget = null) {
+    const target = (overrideTarget || document.getElementById("friend-contact").value).trim().toLowerCase();
     const msgEl = document.getElementById("friend-msg");
+    if (!target) return;
+
     const res = await fetch("/api/friend-request", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -481,6 +585,10 @@
     const data = await res.json();
     msgEl.style.color = res.ok ? "green" : "red";
     msgEl.textContent = data.message || data.error;
+    if (res.ok) {
+      searchUsers();
+      loadFriends();
+    }
   }
 
   async function respondRequest(target, action) {
@@ -490,6 +598,7 @@
       body: JSON.stringify({ target, action })
     });
     loadFriends();
+    searchUsers();
   }
 
   async function loadFriends() {
@@ -649,11 +758,13 @@
   socket.on("friend_request", (data) => {
     if (currentUser && data.to === currentUser.contact.toLowerCase()) {
       loadFriends();
+      searchUsers();
     }
   });
 
   socket.on("friend_request_update", () => {
     loadFriends();
+    searchUsers();
   });
 
   socket.on("new_message", async (m) => {

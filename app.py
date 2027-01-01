@@ -20,7 +20,13 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SECURE"] = bool(os.environ.get("RENDER"))
 
-socketio = SocketIO(app, cors_allowed_origins="*", async_mode="threading")
+socketio = SocketIO(
+    app,
+    cors_allowed_origins="*",
+    async_mode="threading",
+    ping_timeout=60,
+    ping_interval=25,
+)
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 USE_POSTGRES = bool(DATABASE_URL)
@@ -195,6 +201,11 @@ def send_verification_email(recipient_email: str, code: str) -> tuple[bool, str]
     except requests.RequestException as exc:
         print(f"[BREVO REQUEST ERROR] {exc}")
         return False, "Erè rezo lè n ap voye imel la."
+
+
+@app.route("/favicon.ico")
+def favicon():
+    return "", 204
 
 
 @app.route("/")
@@ -508,7 +519,7 @@ def delete_message(msg_id):
 
 
 @socketio.on("join")
-def on_join(data):
+def on_join(data=None):
     contact = (session.get("user") or "").strip().lower()
     if contact:
         join_room(contact)
@@ -524,6 +535,8 @@ def on_send_message(data):
     if not sender or not receiver or not text:
         emit("message_error", {"error": "Done mesaj pa konplè oswa sesyon ekspire."})
         return
+
+    join_room(sender)
 
     ts = time.time()
     with get_db() as db:
@@ -561,7 +574,8 @@ def on_send_message(data):
 
     payload = {"id": msg_id, "sender": sender, "receiver": receiver, "text": text, "timestamp": ts}
     emit("new_message", payload, room=receiver)
-    emit("new_message", payload, room=sender)
+    if receiver != sender:
+        emit("new_message", payload, room=sender)
 
 
 if __name__ == "__main__":

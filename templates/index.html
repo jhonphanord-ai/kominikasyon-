@@ -1,3 +1,6 @@
+### Fichye 2: `templates/index.html`
+
+```html
 <!DOCTYPE html>
 <html lang="ht">
 <head>
@@ -11,7 +14,8 @@
     .container { max-width: 900px; margin: 20px auto; padding: 15px; }
     .card { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 15px; }
     h2, h3 { margin-top: 0; }
-    input[type="text"], input[type="file"] { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; }
+    input[type="text"], input[type="file"], textarea { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; }
+    textarea { resize: vertical; min-height: 90px; }
     button { background: #1877f2; color: white; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; }
     button:hover { background: #166fe5; }
     button.secondary { background: #e4e6eb; color: #050505; }
@@ -40,35 +44,15 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #f0f2f5;
-      color: #1c1e21;
+      background: #e7f3ff;
+      color: #1877f2;
       padding: 12px 14px;
       border-radius: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       text-align: left;
     }
-    .chat-header-btn:hover { background: #e4e6eb; }
-    .chat-header-btn.active { background: #e7f3ff; color: #1877f2; }
+    .chat-header-btn:hover { background: #d8ebff; }
 
-    .social-drawer {
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      padding: 12px;
-      background: #f8f9fa;
-      margin-bottom: 12px;
-    }
-    .menu-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-    .menu-btn {
-      background: #e4e6eb;
-      color: #050505;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 14px;
-      border-radius: 8px;
-    }
-    .menu-btn:hover { background: #d8dadf; }
-    .menu-btn.active { background: #1877f2; color: white; }
     .badge {
       background: #e41e3f;
       color: white;
@@ -90,7 +74,35 @@
       font-size: 12px;
       font-weight: bold;
     }
-    .panel { margin-top: 12px; padding-top: 12px; border-top: 1px solid #e4e6eb; }
+
+    .board-box {
+      min-height: 390px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 16px;
+      background: #fafafa;
+      margin-bottom: 10px;
+    }
+    .board-img {
+      width: 100%;
+      max-height: 260px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      display: block;
+    }
+    .board-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .board-editor {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #e4e6eb;
+    }
 
     .friend-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px; border-radius: 6px; cursor: pointer; }
     .friend-item:hover, .friend-item.active { background: #e7f3ff; }
@@ -105,6 +117,45 @@
     .del-btn { background: transparent; color: #65676b; padding: 4px 6px; font-size: 12px; font-weight: normal; }
     .del-btn:hover { background: #e4e6eb; color: #e41e3f; }
     .demo-box { background: #fff3cd; border: 1px solid #ffeeba; padding: 10px; border-radius: 6px; margin: 10px 0; font-weight: bold; color: #856404; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .menu-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .menu-btn {
+      background: #e4e6eb;
+      color: #050505;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 8px;
+    }
+    .menu-btn.active { background: #1877f2; color: white; }
+    .panel { padding-top: 10px; border-top: 1px solid #e4e6eb; }
   </style>
 </head>
 <body>
@@ -148,7 +199,7 @@
     </div>
 
     <div class="card">
-      <button id="chat-header-btn" class="chat-header-btn" onclick="toggleSocialDrawer()">
+      <button id="chat-header-btn" class="chat-header-btn" onclick="openSocialModal('friends')">
         <span id="chat-header">Chwazi yon zanmi pou w tèks</span>
         <span style="display:inline-flex; align-items:center; gap:6px;">
           <span>Zanmi / Demand ▾</span>
@@ -156,83 +207,200 @@
         </span>
       </button>
 
-      <div id="social-drawer" class="social-drawer hidden">
-        <div class="menu-buttons">
-          <button id="btn-add-friend" class="menu-btn" onclick="toggleSocialTab('add-friend')">
-            <span>Ajoute yon Zanmi</span>
-          </button>
-
-          <button id="btn-incoming" class="menu-btn" onclick="toggleSocialTab('incoming')">
-            <span>Demand ki rive</span>
-            <span id="incoming-count" class="badge hidden">0</span>
-          </button>
-
-          <button id="btn-friends" class="menu-btn" onclick="toggleSocialTab('friends')">
-            <span>Zanmi mwen yo</span>
-            <span id="friends-count" style="font-size:12px; opacity:0.85;">0</span>
-            <span id="friends-unread-badge" class="badge hidden">0</span>
-          </button>
-        </div>
-
-        <div id="panel-add-friend" class="panel hidden">
-          <input type="text" id="friend-contact" placeholder="Imel oswa tel zanmi an">
-          <button onclick="sendFriendRequest()">Voye Demand</button>
-          <p id="friend-msg" style="font-size: 0.9em; color: green;"></p>
-        </div>
-
-        <div id="panel-incoming" class="panel hidden">
-          <div style="display:flex; justify-content:flex-end; margin-bottom:6px;">
-            <button class="secondary" onclick="loadFriends()" style="padding:4px 10px; font-size:12px;">Rafrechi</button>
+      <div id="announcement-board" class="board-box">
+        <div class="board-toolbar">
+          <strong style="color:#1877f2;">📢 Espas Anons</strong>
+          <div style="display:flex; gap:8px;">
+            <button id="btn-edit-board" class="secondary hidden" onclick="toggleBoardEditor()" style="padding:6px 12px; font-size:13px;">Modifye Anons</button>
+            <button id="btn-back-board" class="secondary hidden" onclick="showAnnouncementBoard()" style="padding:6px 12px; font-size:13px;">Retounen sou Anons</button>
           </div>
-          <div id="incoming-list"></div>
         </div>
 
-        <div id="panel-friends" class="panel hidden">
-          <div id="friends-list"></div>
+        <img id="board-img" class="board-img hidden" src="" alt="Foto anons">
+        <h3 id="board-title" style="margin-bottom:6px;"></h3>
+        <p id="board-body" style="margin:0; white-space:pre-line; color:#4b4f56;"></p>
+
+        <div id="board-editor" class="board-editor hidden">
+          <input type="text" id="board-input-title" placeholder="Tit anons lan">
+          <textarea id="board-input-body" placeholder="Ekri tèks modifyab anons lan isit la..."></textarea>
+          <input type="file" id="board-input-image" accept="image/*">
+          <label style="display:flex; align-items:center; gap:6px; font-size:0.9em; margin:6px 0;">
+            <input type="checkbox" id="board-remove-image"> Retire foto aktyèl la
+          </label>
+          <button onclick="saveAnnouncement()">Anrejistre Anons</button>
+          <p id="board-msg" style="font-size:0.9em; margin-top:6px;"></p>
         </div>
       </div>
 
-      <div id="chat-box" class="chat-box"></div>
-      <div style="display:flex; gap:8px;">
-        <input type="text" id="msg-input" placeholder="Ekri yon mesaj..." onkeypress="if(event.key==='Enter') sendMessage()">
-        <button onclick="sendMessage()">Voye</button>
+      <div id="chat-area" class="hidden">
+        <div id="chat-box" class="chat-box"></div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="msg-input" placeholder="Ekri yon mesaj..." onkeypress="if(event.key==='Enter') sendMessage()">
+          <button onclick="sendMessage()">Voye</button>
+        </div>
       </div>
     </div>
   </div>
 </div>
 
+<div id="social-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeSocialModal()">
+  <div class="modal-card">
+    <div class="modal-top">
+      <h3 style="margin:0;">Zanmi & Demand</h3>
+      <button class="secondary" onclick="closeSocialModal()" style="padding:6px 12px;">Fèmen ✕</button>
+    </div>
+
+    <div class="menu-buttons">
+      <button id="btn-add-friend" class="menu-btn" onclick="switchSocialTab('add-friend')">
+        <span>Ajoute yon Zanmi</span>
+      </button>
+      <button id="btn-incoming" class="menu-btn" onclick="switchSocialTab('incoming')">
+        <span>Demand ki rive</span>
+        <span id="incoming-count" class="badge hidden">0</span>
+      </button>
+      <button id="btn-friends" class="menu-btn" onclick="switchSocialTab('friends')">
+        <span>Zanmi mwen yo</span>
+        <span id="friends-count" style="font-size:12px; opacity:0.85;">0</span>
+        <span id="friends-unread-badge" class="badge hidden">0</span>
+      </button>
+    </div>
+
+    <div id="panel-add-friend" class="panel hidden">
+      <input type="text" id="friend-contact" placeholder="Imel oswa tel zanmi an">
+      <button onclick="sendFriendRequest()">Voye Demand</button>
+      <p id="friend-msg" style="font-size: 0.9em; color: green;"></p>
+    </div>
+
+    <div id="panel-incoming" class="panel hidden">
+      <div style="display:flex; justify-content:flex-end; margin-bottom:6px;">
+        <button class="secondary" onclick="loadFriends()" style="padding:4px 10px; font-size:12px;">Rafrechi</button>
+      </div>
+      <div id="incoming-list"></div>
+    </div>
+
+    <div id="panel-friends" class="panel hidden">
+      <div id="friends-list"></div>
+    </div>
+  </div>
+</div>
+
 <script>
+  const ADMIN_EMAIL = "jhonphanord@gmail.com";
   const socket = io({
     transports: ["polling", "websocket"],
     withCredentials: true
   });
   let currentUser = null;
   let activeFriend = null;
-  let socialDrawerOpen = false;
-  let activeSocialTab = null;
+  let currentAnnouncement = null;
+
+  function isAdmin() {
+    return (currentUser?.contact || "").toLowerCase() === ADMIN_EMAIL;
+  }
+
+  function applyAdminPermissions() {
+    const canEdit = isAdmin();
+    document.getElementById("btn-edit-board").classList.toggle("hidden", !canEdit);
+    if (!canEdit) {
+      document.getElementById("board-editor").classList.add("hidden");
+    }
+  }
 
   function toggleProfilePanel() {
     document.getElementById("panel-profile").classList.toggle("hidden");
   }
 
-  function toggleSocialDrawer() {
-    socialDrawerOpen = !socialDrawerOpen;
-    document.getElementById("social-drawer").classList.toggle("hidden", !socialDrawerOpen);
-    document.getElementById("chat-header-btn").classList.toggle("active", socialDrawerOpen);
+  function openSocialModal(tab = "friends") {
+    document.getElementById("social-modal").classList.remove("hidden");
+    switchSocialTab(tab);
   }
 
-  function toggleSocialTab(tab) {
-    const tabs = ["add-friend", "incoming", "friends"];
-    activeSocialTab = activeSocialTab === tab ? null : tab;
+  function closeSocialModal() {
+    document.getElementById("social-modal").classList.add("hidden");
+  }
 
-    tabs.forEach((t) => {
-      const isOpen = t === activeSocialTab;
-      document.getElementById("panel-" + t).classList.toggle("hidden", !isOpen);
-      document.getElementById("btn-" + t).classList.toggle("active", isOpen);
+  function switchSocialTab(tab) {
+    ["add-friend", "incoming", "friends"].forEach((t) => {
+      const active = t === tab;
+      document.getElementById("panel-" + t).classList.toggle("hidden", !active);
+      document.getElementById("btn-" + t).classList.toggle("active", active);
     });
   }
 
+  function showAnnouncementBoard() {
+    activeFriend = null;
+    document.getElementById("chat-header").textContent = "Chwazi yon zanmi pou w tèks";
+    document.getElementById("chat-area").classList.add("hidden");
+    document.getElementById("announcement-board").classList.remove("hidden");
+    document.getElementById("btn-back-board").classList.add("hidden");
+    applyAdminPermissions();
+  }
+
+  function toggleBoardEditor() {
+    if (!isAdmin()) return;
+    const editor = document.getElementById("board-editor");
+    editor.classList.toggle("hidden");
+    if (!editor.classList.contains("hidden") && currentAnnouncement) {
+      document.getElementById("board-input-title").value = currentAnnouncement.title || "";
+      document.getElementById("board-input-body").value = currentAnnouncement.body || "";
+    }
+  }
+
+  function renderAnnouncement(data) {
+    currentAnnouncement = data || {};
+    const imgEl = document.getElementById("board-img");
+    const titleEl = document.getElementById("board-title");
+    const bodyEl = document.getElementById("board-body");
+
+    const title = data?.title || "Byenveni sou platfòm nan";
+    const body = data?.body || "Pa gen anons pibliye pou kounye a.";
+
+    titleEl.textContent = title;
+    bodyEl.textContent = body;
+
+    if (data?.image_url) {
+      imgEl.src = data.image_url;
+      imgEl.classList.remove("hidden");
+    } else {
+      imgEl.classList.add("hidden");
+    }
+  }
+
+  async function loadAnnouncement() {
+    const res = await fetch("/api/announcement");
+    if (!res.ok) return;
+    const data = await res.json();
+    renderAnnouncement(data);
+  }
+
+  async function saveAnnouncement() {
+    if (!isAdmin()) return;
+    const msgEl = document.getElementById("board-msg");
+    const form = new FormData();
+    form.append("title", document.getElementById("board-input-title").value.trim());
+    form.append("body", document.getElementById("board-input-body").value.trim());
+    form.append("remove_image", document.getElementById("board-remove-image").checked ? "1" : "0");
+
+    const file = document.getElementById("board-input-image").files[0];
+    if (file) form.append("image", file);
+
+    const res = await fetch("/api/announcement", { method: "POST", body: form });
+    const data = await res.json();
+    if (res.ok) {
+      msgEl.style.color = "green";
+      msgEl.textContent = "Anons lan anrejistre!";
+      document.getElementById("board-input-image").value = "";
+      document.getElementById("board-remove-image").checked = false;
+      document.getElementById("board-editor").classList.add("hidden");
+      renderAnnouncement(data);
+    } else {
+      msgEl.style.color = "red";
+      msgEl.textContent = data.error || "Erè pandan anrejistreman an.";
+    }
+  }
+
   async function init() {
+    await loadAnnouncement();
     const res = await fetch("/api/me");
     if (res.ok) {
       currentUser = await res.json();
@@ -282,7 +450,9 @@
     document.getElementById("my-contact").textContent = currentUser.contact;
     document.getElementById("edit-name").value = currentUser.name;
     if (currentUser.pic) document.getElementById("my-pic").src = currentUser.pic;
+    applyAdminPermissions();
     socket.emit("join", { contact: currentUser.contact });
+    loadAnnouncement();
     loadFriends();
   }
 
@@ -384,16 +554,12 @@
 
   async function openChat(friend) {
     activeFriend = friend.contact;
-    document.getElementById("chat-header").textContent = "Chat ak " + friend.name;
+    closeSocialModal();
 
-    socialDrawerOpen = false;
-    activeSocialTab = null;
-    document.getElementById("social-drawer").classList.add("hidden");
-    document.getElementById("chat-header-btn").classList.remove("active");
-    ["add-friend", "incoming", "friends"].forEach((t) => {
-      document.getElementById("panel-" + t).classList.add("hidden");
-      document.getElementById("btn-" + t).classList.remove("active");
-    });
+    document.getElementById("chat-header").textContent = "Chat ak " + friend.name;
+    document.getElementById("announcement-board").classList.add("hidden");
+    document.getElementById("chat-area").classList.remove("hidden");
+    document.getElementById("btn-back-board").classList.remove("hidden");
 
     const res = await fetch(`/api/messages/${encodeURIComponent(friend.contact)}`);
     const msgs = await res.json();
@@ -469,6 +635,10 @@
     if (currentUser) {
       socket.emit("join", { contact: currentUser.contact });
     }
+  });
+
+  socket.on("announcement_updated", (data) => {
+    renderAnnouncement(data);
   });
 
   socket.on("message_error", (err) => {

@@ -223,6 +223,7 @@
         <input type="text" id="edit-name" placeholder="Chanje non w">
         <input type="file" id="edit-photo" accept="image/*">
         <button onclick="updateProfile()">Anrejistre Pwofil</button>
+        <p id="profile-msg" style="font-size:0.9em; margin-top:6px;"></p>
       </div>
     </div>
 
@@ -564,17 +565,24 @@
   }
 
   async function updateProfile() {
+    const msgEl = document.getElementById("profile-msg");
     const form = new FormData();
     form.append("name", document.getElementById("edit-name").value.trim());
     const file = document.getElementById("edit-photo").files[0];
     if (file) form.append("photo", file);
 
     const res = await fetch("/api/profile", { method: "POST", body: form });
+    const data = await res.json();
     if (res.ok) {
-      currentUser = await res.json();
+      currentUser = data;
       document.getElementById("my-name").textContent = formatDisplayName(currentUser.name, currentUser.contact);
       if (currentUser.pic) document.getElementById("my-pic").src = currentUser.pic;
-      alert("Pwofil mete ajou!");
+      document.getElementById("edit-photo").value = "";
+      msgEl.style.color = "green";
+      msgEl.textContent = "Pwofil mete ajou!";
+    } else {
+      msgEl.style.color = "red";
+      msgEl.textContent = data.error || "Pa kapab mete pwofil la ajou.";
     }
   }
 

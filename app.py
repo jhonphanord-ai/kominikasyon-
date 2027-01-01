@@ -186,6 +186,14 @@ def init_db():
 init_db()
 
 
+def display_name_from(contact: str, name: str | None) -> str:
+    clean_name = (name or "").strip()
+    if clean_name and "@" not in clean_name:
+        return clean_name
+    base = clean_name or (contact or "").strip()
+    return base.split("@")[0] if "@" in base else base
+
+
 def send_verification_email(recipient_email: str, code: str) -> tuple[bool, str]:
     if not BREVO_API_KEY:
         print(f"\n[FALLBACK LOCAL - KÒD KONFIMASYON POU {recipient_email}] ---> {code}\n")
@@ -348,7 +356,7 @@ def verify_code():
     session["user"] = contact
     return jsonify({
         "contact": user["contact"],
-        "name": user["name"],
+        "name": display_name_from(user["contact"], user["name"]),
         "pic": user["pic"],
     })
 
@@ -364,7 +372,9 @@ def get_me():
         ).fetchone()
         if not user:
             return jsonify({"error": "Pa jwenn itilizatè"}), 404
-        return jsonify(dict(user))
+        data = dict(user)
+        data["name"] = display_name_from(data["contact"], data.get("name"))
+        return jsonify(data)
 
 
 @app.route("/api/logout", methods=["POST"])
@@ -407,7 +417,9 @@ def update_profile():
         user = db.execute(
             "SELECT contact, name, pic FROM users WHERE contact = ?", (contact,)
         ).fetchone()
-    return jsonify(dict(user))
+    data = dict(user)
+    data["name"] = display_name_from(data["contact"], data.get("name"))
+    return jsonify(data)
 
 
 @app.route("/api/users/search")
@@ -466,6 +478,7 @@ def search_users():
     results = []
     for r in rows:
         item = dict(r)
+        item["name"] = display_name_from(item["contact"], item.get("name"))
         item["relation"] = rel_map.get(item["contact"], "none")
         results.append(item)
 
@@ -504,9 +517,21 @@ def friends_data():
             (me, me, me, me),
         ).fetchall()
 
+    incoming_list = []
+    for r in incoming:
+        item = dict(r)
+        item["name"] = display_name_from(item["contact"], item.get("name"))
+        incoming_list.append(item)
+
+    friends_list = []
+    for r in friends:
+        item = dict(r)
+        item["name"] = display_name_from(item["contact"], item.get("name"))
+        friends_list.append(item)
+
     return jsonify({
-        "incoming": [dict(r) for r in incoming],
-        "friends": [dict(r) for r in friends],
+        "incoming": incoming_list,
+        "friends": friends_list,
     })
 
 

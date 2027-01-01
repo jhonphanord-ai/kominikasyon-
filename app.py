@@ -1,3 +1,4 @@
+import hashlib
 import os
 import random
 import time
@@ -36,6 +37,10 @@ ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "jhonphanord@gmail.com").strip().low
 BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "").strip()
 BREVO_SENDER_EMAIL = os.environ.get("BREVO_SENDER_EMAIL", "jhonphanordb@gmail.com").strip()
 BREVO_SENDER_NAME = os.environ.get("BREVO_SENDER_NAME", "kersonkominikasyon").strip()
+
+CLOUDINARY_CLOUD_NAME = os.environ.get("CLOUDINARY_CLOUD_NAME", "").strip()
+CLOUDINARY_API_KEY = os.environ.get("CLOUDINARY_API_KEY", "").strip()
+CLOUDINARY_API_SECRET = os.environ.get("CLOUDINARY_API_SECRET", "").strip()
 
 DB_NAME = "chat_app.db"
 UPLOAD_FOLDER = "static/uploads"
@@ -194,6 +199,52 @@ def display_name_from(contact: str, name: str | None) -> str:
     return base.split("@")[0] if "@" in base else base
 
 
+def upload_image_file(file_storage, folder: str, prefix: str) -> str:
+    ext = os.path.splitext(file_storage.filename or "")[1].lower()
+    if ext not in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
+        raise ValueError("Fòma imaj la pa sipòte")
+
+    safe_prefix = prefix.replace("@", "_").replace("+", "").replace(" ", "")
+    ts_str = str(int(time.time()))
+
+    if CLOUDINARY_CLOUD_NAME and CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET:
+        public_id = f"{safe_prefix}_{ts_str}"
+        to_sign = f"folder={folder}&public_id={public_id}&timestamp={ts_str}{CLOUDINARY_API_SECRET}"
+        signature = hashlib.sha1(to_sign.encode("utf-8")).hexdigest()
+
+        file_storage.stream.seek(0)
+        resp = requests.post(
+            f"https://api.cloudinary.com/v1_1/{CLOUDINARY_CLOUD_NAME}/image/upload",
+            data={
+                "api_key": CLOUDINARY_API_KEY,
+                "timestamp": ts_str,
+                "folder": folder,
+                "public_id": public_id,
+                "signature": signature,
+            },
+            files={
+                "file": (
+                    file_storage.filename or f"{public_id}{ext}",
+                    file_storage.stream,
+                    file_storage.mimetype or "application/octet-stream",
+                )
+            },
+            timeout=20,
+        )
+        resp.raise_for_status()
+        payload = resp.json()
+        secure_url = payload.get("secure_url")
+        if not secure_url:
+            raise RuntimeError("Cloudinary pa retounen secure_url")
+        return secure_url
+
+    filename = f"{safe_prefix}_{ts_str}{ext}"
+    filepath = os.path.join(UPLOAD_FOLDER, filename)
+    file_storage.stream.seek(0)
+    file_storage.save(filepath)
+    return f"/{filepath}"
+
+
 def send_verification_email(recipient_email: str, code: str) -> tuple[bool, str]:
     if not BREVO_API_KEY:
         print(f"\n[FALLBACK LOCAL - KÒD KONFIMASYON POU {recipient_email}] ---> {code}\n")
@@ -269,13 +320,13 @@ def save_announcement():
     if "image" in request.files:
         f = request.files["image"]
         if f.filename:
-            ext = os.path.splitext(f.filename)[1].lower()
-            if ext not in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
-                return jsonify({"error": "Fòma imaj la pa sipòte"}), 400
-            filename = f"anons_{int(time.time())}{ext}"
-            filepath = os.path.join(UPLOAD_FOLDER, filename)
-            f.save(filepath)
-            image_url = f"/{filepath}"
+            try:
+                image_url = upload_image_file(f, "kersonkominikasyon/announcements", "anons")
+            except ValueError as exc:
+                return jsonify({"error": str(exc)}), 400
+            except Exception as exc:
+                print(f"[ANNOUNCEMENT UPLOAD ERROR] {exc}")
+                return jsonify({"error": "Pa kapab telechaje imaj anons lan kounye a."}), 502
 
     ts = time.time()
     with get_db() as db:
@@ -395,14 +446,13 @@ def update_profile():
     if "photo" in request.files:
         f = request.files["photo"]
         if f.filename:
-            ext = os.path.splitext(f.filename)[1].lower()
-            if ext not in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
-                return jsonify({"error": "Fòma imaj la pa sipòte"}), 400
-            safe_contact = contact.replace("@", "_").replace("+", "").replace(" ", "")
-            filename = f"{safe_contact}_{int(time.time())}{ext}"
-            filepath = os.path.join(UPLOAD_FOLDER, filename)
-            f.save(filepath)
-            pic_url = f"/{filepath}"
+            try:
+                pic_url = upload_image_file(f, "kersonkominikasyon/avatars", contact)
+            except ValueError as exc:
+                return jsonify({"error": str(exc)}), 400
+            except Exception as exc:
+                print(f"[PROFILE UPLOAD ERROR] {exc}")
+                return jsonify({"error": "Pa kapab telechaje foto pwofil la kounye a."}), 502
 
     with get_db() as db:
         if name and pic_url:

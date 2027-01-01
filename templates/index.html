@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kominikasyon - Pwototip Lokal</title>
+  <title>Kominikasyon</title>
   <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
@@ -159,9 +159,9 @@
 <div class="container">
   <div id="auth-section" class="card" style="max-width: 420px; margin: 50px auto;">
     <h2>Konekte / Enskri</h2>
-    <p>Antre nimewo telefòn oswa imel ou pou w resevwa yon kòd konfimasyon.</p>
+    <p>Antre imel ou pou w resevwa yon kòd konfimasyon.</p>
     <div id="step-1">
-      <input type="text" id="contact-input" placeholder="ex: non@imel.com oswa +509...">
+      <input type="text" id="contact-input" placeholder="ex: non@imel.com">
       <button onclick="sendCode()" style="width: 100%;">Voye Kòd Konfimasyon</button>
     </div>
     <div id="step-2" class="hidden">
@@ -263,7 +263,7 @@
     </div>
 
     <div id="panel-add-friend" class="panel hidden">
-      <input type="text" id="friend-contact" placeholder="Imel oswa tel zanmi an">
+      <input type="text" id="friend-contact" placeholder="Imel zanmi an">
       <button onclick="sendFriendRequest()">Voye Demand</button>
       <p id="friend-msg" style="font-size: 0.9em; color: green;"></p>
     </div>
@@ -349,11 +349,8 @@
     const titleEl = document.getElementById("board-title");
     const bodyEl = document.getElementById("board-body");
 
-    const title = data?.title || "Byenveni sou platfòm nan";
-    const body = data?.body || "Pa gen anons pibliye pou kounye a.";
-
-    titleEl.textContent = title;
-    bodyEl.textContent = body;
+    titleEl.textContent = data?.title || "Byenveni sou platfòm nan";
+    bodyEl.textContent = data?.body || "Pa gen anons pibliye pou kounye a.";
 
     if (data?.image_url) {
       imgEl.src = data.image_url;
@@ -418,7 +415,7 @@
 
     document.getElementById("step-1").classList.add("hidden");
     document.getElementById("step-2").classList.remove("hidden");
-    document.getElementById("demo-code-display").textContent = "Kòd Tès (nan tèminal la tou): " + data.demo_code;
+    document.getElementById("demo-code-display").textContent = data.message || "Kòd voye nan imel ou!";
   }
 
   function backToStep1() {

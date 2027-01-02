@@ -139,6 +139,15 @@ def init_db():
                     updated_at DOUBLE PRECISION
                 )
             """)
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS home_settings (
+                    id SERIAL PRIMARY KEY,
+                    hero_title TEXT,
+                    hero_subtitle TEXT,
+                    hero_image_url TEXT,
+                    updated_at DOUBLE PRECISION
+                )
+            """)
         else:
             db.execute("""
                 CREATE TABLE IF NOT EXISTS users (
@@ -176,6 +185,15 @@ def init_db():
                     title TEXT,
                     body TEXT,
                     image_url TEXT,
+                    updated_at REAL
+                )
+            """)
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS home_settings (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    hero_title TEXT,
+                    hero_subtitle TEXT,
+                    hero_image_url TEXT,
                     updated_at REAL
                 )
             """)
@@ -357,6 +375,65 @@ def save_announcement():
         "updated_at": ts,
     }
     socketio.emit("announcement_updated", payload)
+    return jsonify(payload)
+
+
+@app.route("/api/home-settings", methods=["GET"])
+def get_home_settings():
+    with get_db() as db:
+        row = db.execute(
+            "SELECT hero_title, hero_subtitle, hero_image_url FROM home_settings ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+    if not row:
+        return jsonify({})
+    return jsonify(dict(row))
+
+
+@app.route("/api/home-settings", methods=["POST"])
+def save_home_settings():
+    me = (session.get("user") or "").strip().lower()
+    if not me:
+        return jsonify({"error": "Pa konekte"}), 401
+    if me != ADMIN_EMAIL:
+        return jsonify({"error": "Se jhonphanord@gmail.com sèlman ki ka modifye paj akèy la."}), 403
+
+    hero_title = request.form.get("hero_title", "").strip()
+    hero_subtitle = request.form.get("hero_subtitle", "").strip()
+    hero_image_url = None
+
+    if "hero_image" in request.files:
+        f = request.files["hero_image"]
+        if f.filename:
+            try:
+                hero_image_url = upload_image_file(f, "kersonkominikasyon/home", "hero")
+            except ValueError as exc:
+                return jsonify({"error": str(exc)}), 400
+            except Exception as exc:
+                print(f"[HOME UPLOAD ERROR] {exc}")
+                return jsonify({"error": "Pa kapab telechaje imaj paj akèy la kounye a."}), 502
+
+    ts = time.time()
+    with get_db() as db:
+        old = db.execute("SELECT id, hero_image_url FROM home_settings ORDER BY id DESC LIMIT 1").fetchone()
+        if not hero_image_url and old:
+            hero_image_url = old["hero_image_url"]
+        if old:
+            db.execute(
+                "UPDATE home_settings SET hero_title = ?, hero_subtitle = ?, hero_image_url = ?, updated_at = ? WHERE id = ?",
+                (hero_title, hero_subtitle, hero_image_url or "", ts, old["id"]),
+            )
+        else:
+            db.execute(
+                "INSERT INTO home_settings (hero_title, hero_subtitle, hero_image_url, updated_at) VALUES (?, ?, ?, ?)",
+                (hero_title, hero_subtitle, hero_image_url or "", ts),
+            )
+
+    payload = {
+        "hero_title": hero_title,
+        "hero_subtitle": hero_subtitle,
+        "hero_image_url": hero_image_url or "",
+    }
+    socketio.emit("home_updated", payload)
     return jsonify(payload)
 
 

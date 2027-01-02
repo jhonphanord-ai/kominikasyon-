@@ -27,7 +27,6 @@
       padding: 18px 20px 0;
     }
 
-    /* Header: Logo + Lang Selector */
     .landing-header {
       display: flex;
       justify-content: space-between;
@@ -37,38 +36,19 @@
       z-index: 20;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon {
-      width: 48px;
-      height: 48px;
+      width: 48px; height: 48px;
       background: linear-gradient(135deg, #0b57d0, #1a73e8);
       border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: white;
-      font-size: 24px;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 24px;
       box-shadow: 0 4px 12px rgba(11, 87, 208, 0.3);
     }
-    .brand-text h1 {
-      margin: 0;
-      font-size: 24px;
-      color: #0b2e59;
-      letter-spacing: -0.5px;
-      line-height: 1.1;
-    }
-    .brand-text p {
-      margin: 2px 0 0;
-      font-size: 12px;
-      color: #1877f2;
-      font-weight: 600;
-    }
+    .brand-text h1 { margin: 0; font-size: 24px; color: #0b2e59; letter-spacing: -0.5px; line-height: 1.1; }
+    .brand-text p { margin: 2px 0 0; font-size: 12px; color: #1877f2; font-weight: 600; }
 
-    /* Dropdown Lang */
+    /* Dropdown Lang (pataje ant paj akèy ak app) */
     .lang-menu { position: relative; }
     .lang-btn {
       background: white;
@@ -79,9 +59,7 @@
       font-weight: 600;
       font-size: 14px;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      display: flex; align-items: center; gap: 6px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.06);
     }
     .lang-dropdown {
@@ -92,188 +70,80 @@
       border-radius: 12px;
       box-shadow: 0 8px 24px rgba(0,0,0,0.12);
       border: 1px solid #e6eef9;
-      min-width: 170px;
+      min-width: 175px;
       overflow: hidden;
-      z-index: 30;
+      z-index: 50;
     }
     .lang-option {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 14px;
-      font-size: 14px;
-      color: #1c1e21;
-      cursor: pointer;
-      background: white;
-      border: none;
-      width: 100%;
-      text-align: left;
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; font-size: 14px; color: #1c1e21;
+      cursor: pointer; background: white; border: none;
+      width: 100%; text-align: left;
     }
     .lang-option:hover { background: #e7f3ff; color: #0b57d0; }
 
-    /* Hero Section */
     .hero-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-      align-items: center;
-      margin-bottom: -25px;
-      position: relative;
-      z-index: 2;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 20px; align-items: center; margin-bottom: -25px;
+      position: relative; z-index: 2;
     }
-    .hero-text h2 {
-      font-size: 36px;
-      line-height: 1.15;
-      color: #0b2e59;
-      margin: 0 0 12px;
-      font-weight: 800;
-    }
-    .hero-text p {
-      font-size: 16px;
-      color: #2d4c70;
-      margin: 0;
-      font-weight: 500;
-    }
-    .hero-img-wrap {
-      display: flex;
-      justify-content: flex-end;
-      position: relative;
-    }
+    .hero-text h2 { font-size: 36px; line-height: 1.15; color: #0b2e59; margin: 0 0 12px; font-weight: 800; }
+    .hero-text p { font-size: 16px; color: #2d4c70; margin: 0; font-weight: 500; }
+    .hero-img-wrap { display: flex; justify-content: flex-end; position: relative; }
     .hero-img {
-      width: 100%;
-      max-width: 340px;
-      height: 240px;
-      object-fit: cover;
-      border-radius: 20px;
+      width: 100%; max-width: 340px; height: 240px;
+      object-fit: cover; border-radius: 20px;
       box-shadow: 0 10px 25px rgba(11, 87, 208, 0.15);
       border: 4px solid white;
     }
 
-    /* Card Login */
     .login-card {
-      background: white;
-      max-width: 480px;
-      margin: 0 auto 24px;
-      border-radius: 24px;
-      padding: 36px 28px 28px;
+      background: white; max-width: 480px; margin: 0 auto 24px;
+      border-radius: 24px; padding: 36px 28px 28px;
       box-shadow: 0 14px 40px rgba(11, 87, 208, 0.12);
-      position: relative;
-      z-index: 5;
-      text-align: center;
+      position: relative; z-index: 5; text-align: center;
       border: 1px solid #e1ecff;
     }
     .mail-circle {
-      width: 60px;
-      height: 60px;
+      width: 60px; height: 60px;
       background: linear-gradient(135deg, #0b57d0, #1877f2);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: white;
-      font-size: 28px;
-      margin: -66px auto 14px;
-      border: 5px solid white;
-      box-shadow: 0 6px 16px rgba(11, 87, 208, 0.25);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 28px; margin: -66px auto 14px;
+      border: 5px solid white; box-shadow: 0 6px 16px rgba(11, 87, 208, 0.25);
     }
-    .login-card h3 {
-      margin: 0 0 8px;
-      font-size: 26px;
-      color: #0b2e59;
-    }
-    .login-card p.sub {
-      margin: 0 0 20px;
-      color: #4b6079;
-      font-size: 14px;
-    }
-    .input-group {
-      position: relative;
-      margin-bottom: 14px;
-    }
-    .input-group .icon {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: #8a99ab;
-      font-size: 18px;
-    }
+    .login-card h3 { margin: 0 0 8px; font-size: 26px; color: #0b2e59; }
+    .login-card p.sub { margin: 0 0 20px; color: #4b6079; font-size: 14px; }
+    .input-group { position: relative; margin-bottom: 14px; }
+    .input-group .icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #8a99ab; font-size: 18px; }
     .input-group input {
-      width: 100%;
-      padding: 14px 14px 14px 44px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 12px;
-      font-size: 15px;
-      outline: none;
-      transition: 0.2s;
+      width: 100%; padding: 14px 14px 14px 44px;
+      border: 1.5px solid #cbd5e1; border-radius: 12px;
+      font-size: 15px; outline: none; transition: 0.2s;
     }
-    .input-group input:focus {
-      border-color: #1877f2;
-      box-shadow: 0 0 0 3px rgba(24, 119, 242, 0.15);
-    }
+    .input-group input:focus { border-color: #1877f2; box-shadow: 0 0 0 3px rgba(24, 119, 242, 0.15); }
     .btn-primary-big {
-      width: 100%;
-      background: linear-gradient(90deg, #0b57d0, #1a73e8);
-      color: white;
-      border: none;
-      padding: 14px;
-      border-radius: 12px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
+      width: 100%; background: linear-gradient(90deg, #0b57d0, #1a73e8);
+      color: white; border: none; padding: 14px; border-radius: 12px;
+      font-size: 16px; font-weight: 700; cursor: pointer;
       box-shadow: 0 6px 16px rgba(11, 87, 208, 0.25);
       transition: transform 0.15s;
     }
     .btn-primary-big:hover { transform: translateY(-1px); }
 
-    /* Features row */
-    .features-row {
-      display: flex;
-      justify-content: center;
-      gap: 32px;
-      margin: 18px 0 30px;
-      flex-wrap: wrap;
-    }
-    .feature-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 14px;
-      font-weight: 600;
-      color: #0b2e59;
-    }
+    .features-row { display: flex; justify-content: center; gap: 32px; margin: 18px 0 30px; flex-wrap: wrap; }
+    .feature-item { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: #0b2e59; }
     .feature-icon {
-      width: 38px;
-      height: 38px;
-      background: #dcebff;
-      color: #0b57d0;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
+      width: 38px; height: 38px; background: #dcebff; color: #0b57d0;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px;
     }
 
-    /* Footer Wave */
     .landing-footer {
       background: linear-gradient(135deg, #0a58ca, #0b41a1);
-      color: white;
-      text-align: center;
-      padding: 26px 16px 22px;
-      border-top-left-radius: 40% 25px;
-      border-top-right-radius: 40% 25px;
+      color: white; text-align: center; padding: 26px 16px 22px;
+      border-top-left-radius: 40% 25px; border-top-right-radius: 40% 25px;
     }
-    .landing-footer h4 {
-      margin: 0;
-      font-size: 26px;
-      font-family: 'Brush Script MT', cursive, system-ui;
-      letter-spacing: 0.5px;
-    }
-    .landing-footer p {
-      margin: 4px 0 0;
-      font-size: 15px;
-      opacity: 0.9;
-    }
+    .landing-footer h4 { margin: 0; font-size: 26px; font-family: 'Brush Script MT', cursive, system-ui; letter-spacing: 0.5px; }
+    .landing-footer p { margin: 4px 0 0; font-size: 15px; opacity: 0.9; }
 
     @media (max-width: 720px) {
       .hero-grid { grid-template-columns: 1fr; text-align: center; margin-bottom: 10px; }
@@ -285,6 +155,8 @@
     /* ===== STIL APLIKASYON APRÈ KONEKSYON ===== */
     .container { max-width: 900px; margin: 20px auto; padding: 15px; }
     .card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin-bottom: 15px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     input[type="text"], input[type="file"], textarea { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; }
     textarea { resize: vertical; min-height: 90px; }
     button { background: #1877f2; color: white; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; }
@@ -332,10 +204,22 @@
 </head>
 <body>
 
+<!-- Meni lang pataje (deplase ant #auth-section ak #app-section) -->
+<div id="lang-menu-template" class="lang-menu">
+  <button type="button" class="lang-btn" onclick="toggleLangMenu(event)">
+    🌐 <span class="current-lang-label">Kreyòl</span> ▾
+  </button>
+  <div class="lang-dropdown hidden">
+    <button type="button" class="lang-option" onclick="setLanguage('ht')">🇭🇹 Kreyòl Ayisyen</button>
+    <button type="button" class="lang-option" onclick="setLanguage('pt')">🇧🇷 Português</button>
+    <button type="button" class="lang-option" onclick="setLanguage('en')">🇺🇸 English</button>
+    <button type="button" class="lang-option" onclick="setLanguage('fr')">🇫🇷 Français</button>
+  </div>
+</div>
+
 <!-- ==================== PAJ AKÈY ==================== -->
 <div id="auth-section">
   <div class="landing-wrapper">
-    <!-- Header -->
     <div class="landing-header">
       <div class="brand">
         <div class="brand-icon">💬</div>
@@ -344,21 +228,9 @@
           <p data-i18n="tagline">Konekte • Pataje • Kominike</p>
         </div>
       </div>
-
-      <div class="lang-menu">
-        <button type="button" class="lang-btn" onclick="toggleLangMenu()">
-          🌐 <span id="current-lang-label">Lang</span> ▾
-        </button>
-        <div id="lang-dropdown" class="lang-dropdown hidden">
-          <button class="lang-option" onclick="setLanguage('ht')">🇭🇹 Kreyòl Ayisyen</button>
-          <button class="lang-option" onclick="setLanguage('pt')">🇧🇷 Português</button>
-          <button class="lang-option" onclick="setLanguage('en')">🇺🇸 English</button>
-          <button class="lang-option" onclick="setLanguage('fr')">🇫🇷 Français</button>
-        </div>
-      </div>
+      <div id="auth-lang-slot"></div>
     </div>
 
-    <!-- Hero -->
     <div class="hero-grid">
       <div class="hero-text">
         <h2 id="display-hero-title" data-i18n="hero_title">Konekte ak moun ki enpòtan pou ou</h2>
@@ -369,7 +241,6 @@
       </div>
     </div>
 
-    <!-- Login Card -->
     <div class="login-card">
       <div class="mail-circle">✉️</div>
       <h3 data-i18n="login_title">Antre Imel Ou</h3>
@@ -378,7 +249,7 @@
       <div id="step-1">
         <div class="input-group">
           <span class="icon">✉️</span>
-          <input type="text" id="contact-input" placeholder="ex: non@imel.com">
+          <input type="text" id="contact-input" data-i18n-placeholder="email_placeholder" placeholder="ex: non@imel.com">
         </div>
         <button class="btn-primary-big" onclick="sendCode()" data-i18n="btn_send_code">Voye Kòd Konfimasyon ›</button>
       </div>
@@ -387,7 +258,7 @@
         <div id="demo-code-display" class="demo-box"></div>
         <div class="input-group">
           <span class="icon">🔑</span>
-          <input type="text" id="otp-input" placeholder="000000">
+          <input type="text" id="otp-input" data-i18n-placeholder="otp_placeholder" placeholder="000000">
         </div>
         <button class="btn-primary-big" onclick="verifyCode()" data-i18n="btn_verify">Verifye epi Antre</button>
         <button class="secondary" onclick="backToStep1()" style="width:100%; margin-top:8px;" data-i18n="btn_back">Retounen</button>
@@ -396,7 +267,6 @@
       <p id="auth-error" style="color: #e41e3f; margin: 10px 0 0; font-size: 14px;"></p>
     </div>
 
-    <!-- Features -->
     <div class="features-row">
       <div class="feature-item">
         <div class="feature-icon">⚡</div>
@@ -413,7 +283,6 @@
     </div>
   </div>
 
-  <!-- Footer -->
   <div class="landing-footer">
     <h4>KersonKominikasyon</h4>
     <p data-i18n="footer_slogan">Pi pre w, chak jou ! ♡</p>
@@ -423,42 +292,45 @@
 <!-- ==================== APLIKASYON APRÈ KONEKSYON ==================== -->
 <div id="app-section" class="container hidden">
   <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+    <div class="top-bar">
       <div class="profile-trigger" onclick="toggleProfilePanel()">
         <img id="my-pic" class="avatar" src="https://via.placeholder.com/48">
         <div>
           <strong id="my-name"></strong><br>
-          <small style="color:#1877f2;">Pwofil mwen ▾</small>
+          <small style="color:#1877f2;" data-i18n="my_profile_toggle">Pwofil mwen ▾</small>
         </div>
       </div>
-      <button class="secondary" onclick="logout()">Dekonekte</button>
+      <div class="top-actions">
+        <div id="app-lang-slot"></div>
+        <button class="secondary" onclick="logout()" data-i18n="btn_logout">Dekonekte</button>
+      </div>
     </div>
 
     <div id="panel-profile" class="profile-panel hidden">
-      <h3>Pwofil mwen</h3>
-      <input type="text" id="edit-name" placeholder="Chanje non w">
+      <h3 data-i18n="profile_title">Pwofil mwen</h3>
+      <input type="text" id="edit-name" data-i18n-placeholder="edit_name_placeholder" placeholder="Chanje non w">
       <input type="file" id="edit-photo" accept="image/*">
-      <button onclick="updateProfile()">Anrejistre Pwofil</button>
+      <button onclick="updateProfile()" data-i18n="btn_save_profile">Anrejistre Pwofil</button>
       <p id="profile-msg" style="font-size:0.9em; margin-top:6px;"></p>
     </div>
   </div>
 
   <div class="card">
     <button id="chat-header-btn" class="chat-header-btn" onclick="openSocialModal('friends')">
-      <span id="chat-header">Chwazi yon zanmi pou w tèks</span>
+      <span id="chat-header" data-i18n="choose_friend_chat">Chwazi yon zanmi pou w tèks</span>
       <span style="display:inline-flex; align-items:center; gap:6px;">
-        <span>Zanmi / Demand ▾</span>
+        <span data-i18n="friends_requests_btn">Zanmi / Demand ▾</span>
         <span id="drawer-unread-badge" class="badge hidden">0</span>
       </span>
     </button>
 
     <div id="announcement-board" class="board-box">
       <div class="board-toolbar">
-        <strong style="color:#1877f2;">📢 Espas Anons</strong>
-        <div style="display:flex; gap:8px;">
-          <button id="btn-edit-home" class="secondary hidden" onclick="toggleHomeEditor()" style="padding:6px 12px; font-size:13px;">Modifye Paj Akèy</button>
-          <button id="btn-edit-board" class="secondary hidden" onclick="toggleBoardEditor()" style="padding:6px 12px; font-size:13px;">Modifye Anons</button>
-          <button id="btn-back-board" class="secondary hidden" onclick="showAnnouncementBoard()" style="padding:6px 12px; font-size:13px;">Retounen sou Anons</button>
+        <strong style="color:#1877f2;" data-i18n="board_title">📢 Espas Anons</strong>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btn-edit-home" class="secondary hidden" onclick="toggleHomeEditor()" style="padding:6px 12px; font-size:13px;" data-i18n="btn_edit_home">Modifye Paj Akèy</button>
+          <button id="btn-edit-board" class="secondary hidden" onclick="toggleBoardEditor()" style="padding:6px 12px; font-size:13px;" data-i18n="btn_edit_board">Modifye Anons</button>
+          <button id="btn-back-board" class="secondary hidden" onclick="showAnnouncementBoard()" style="padding:6px 12px; font-size:13px;" data-i18n="btn_back_board">Retounen sou Anons</button>
         </div>
       </div>
 
@@ -466,26 +338,25 @@
       <h3 id="board-title" style="margin-bottom:6px;"></h3>
       <p id="board-body" style="margin:0; white-space:pre-line; color:#4b4f56;"></p>
 
-      <!-- Editè Anons (pou jhonphanord@gmail.com sèlman) -->
       <div id="board-editor" class="board-editor hidden">
-        <h4>Modifye Anons</h4>
-        <input type="text" id="board-input-title" placeholder="Tit anons lan">
-        <textarea id="board-input-body" placeholder="Ekri tèks modifyab anons lan isit la..."></textarea>
+        <h4 data-i18n="editor_board_heading">Modifye Anons</h4>
+        <input type="text" id="board-input-title" data-i18n-placeholder="board_title_placeholder" placeholder="Tit anons lan">
+        <textarea id="board-input-body" data-i18n-placeholder="board_body_placeholder" placeholder="Ekri tèks modifyab anons lan isit la..."></textarea>
         <input type="file" id="board-input-image" accept="image/*">
         <label style="display:flex; align-items:center; gap:6px; font-size:0.9em; margin:6px 0;">
-          <input type="checkbox" id="board-remove-image"> Retire foto aktyèl la
+          <input type="checkbox" id="board-remove-image">
+          <span data-i18n="remove_image_label">Retire foto aktyèl la</span>
         </label>
-        <button onclick="saveAnnouncement()">Anrejistre Anons</button>
+        <button onclick="saveAnnouncement()" data-i18n="btn_save_board">Anrejistre Anons</button>
         <p id="board-msg" style="font-size:0.9em; margin-top:6px;"></p>
       </div>
 
-      <!-- Editè Paj Akèy (pou jhonphanord@gmail.com sèlman) -->
       <div id="home-editor" class="board-editor hidden">
-        <h4>Modifye Paj Akèy (Premye paj la)</h4>
-        <input type="text" id="home-input-title" placeholder="Gwo tit paj akèy la">
-        <input type="text" id="home-input-subtitle" placeholder="Sou-tit paj akèy la">
+        <h4 data-i18n="editor_home_heading">Modifye Paj Akèy (Premye paj la)</h4>
+        <input type="text" id="home-input-title" data-i18n-placeholder="home_title_placeholder" placeholder="Gwo tit paj akèy la">
+        <input type="text" id="home-input-subtitle" data-i18n-placeholder="home_subtitle_placeholder" placeholder="Sou-tit paj akèy la">
         <input type="file" id="home-input-image" accept="image/*">
-        <button onclick="saveHomeSettings()">Anrejistre Paj Akèy</button>
+        <button onclick="saveHomeSettings()" data-i18n="btn_save_home">Anrejistre Paj Akèy</button>
         <p id="home-msg" style="font-size:0.9em; margin-top:6px;"></p>
       </div>
     </div>
@@ -493,8 +364,8 @@
     <div id="chat-area" class="hidden">
       <div id="chat-box" class="chat-box"></div>
       <div style="display:flex; gap:8px;">
-        <input type="text" id="msg-input" placeholder="Ekri yon mesaj..." onkeypress="if(event.key==='Enter') sendMessage()">
-        <button onclick="sendMessage()">Voye</button>
+        <input type="text" id="msg-input" data-i18n-placeholder="msg_placeholder" placeholder="Ekri yon mesaj..." onkeypress="if(event.key==='Enter') sendMessage()">
+        <button onclick="sendMessage()" data-i18n="btn_send_msg">Voye</button>
       </div>
     </div>
   </div>
@@ -504,31 +375,31 @@
 <div id="social-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeSocialModal()">
   <div class="modal-card">
     <div class="modal-top">
-      <h3 style="margin:0;">Zanmi & Demand</h3>
-      <button class="secondary" onclick="closeSocialModal()" style="padding:6px 12px;">Fèmen ✕</button>
+      <h3 style="margin:0;" data-i18n="social_modal_title">Zanmi & Demand</h3>
+      <button class="secondary" onclick="closeSocialModal()" style="padding:6px 12px;" data-i18n="btn_close">Fèmen ✕</button>
     </div>
 
     <div class="menu-buttons">
-      <button id="btn-add-friend" class="menu-btn" onclick="switchSocialTab('add-friend')">Ajoute yon Zanmi</button>
+      <button id="btn-add-friend" class="menu-btn" onclick="switchSocialTab('add-friend')" data-i18n="tab_add_friend">Ajoute yon Zanmi</button>
       <button id="btn-incoming" class="menu-btn" onclick="switchSocialTab('incoming')">
-        Demand ki rive <span id="incoming-count" class="badge hidden">0</span>
+        <span data-i18n="tab_incoming">Demand ki rive</span> <span id="incoming-count" class="badge hidden">0</span>
       </button>
       <button id="btn-friends" class="menu-btn" onclick="switchSocialTab('friends')">
-        Zanmi mwen yo <span id="friends-count" style="font-size:12px;">0</span>
+        <span data-i18n="tab_friends">Zanmi mwen yo</span> <span id="friends-count" style="font-size:12px;">0</span>
         <span id="friends-unread-badge" class="badge hidden">0</span>
       </button>
     </div>
 
     <div id="panel-add-friend" class="panel hidden">
-      <input type="text" id="friend-contact" placeholder="Tape non moun nan pou chache..." onfocus="searchUsers()" oninput="debouncedSearchUsers()" autocomplete="off">
+      <input type="text" id="friend-contact" data-i18n-placeholder="search_user_placeholder" placeholder="Tape non moun nan pou chache..." onfocus="searchUsers()" oninput="debouncedSearchUsers()" autocomplete="off">
       <div id="user-suggestions" class="suggestions-box hidden"></div>
-      <button onclick="sendFriendRequest()">Voye Demand</button>
+      <button onclick="sendFriendRequest()" data-i18n="btn_send_request">Voye Demand</button>
       <p id="friend-msg" style="font-size: 0.9em; color: green;"></p>
     </div>
 
     <div id="panel-incoming" class="panel hidden">
       <div style="display:flex; justify-content:flex-end; margin-bottom:6px;">
-        <button class="secondary" onclick="loadFriends()" style="padding:4px 10px; font-size:12px;">Rafrechi</button>
+        <button class="secondary" onclick="loadFriends()" style="padding:4px 10px; font-size:12px;" data-i18n="btn_refresh">Rafrechi</button>
       </div>
       <div id="incoming-list"></div>
     </div>
@@ -544,96 +415,366 @@
   const socket = io({ transports: ["polling", "websocket"], withCredentials: true });
   let currentUser = null;
   let activeFriend = null;
+  let activeFriendLabel = "";
   let currentAnnouncement = null;
   let currentHome = {};
   let searchTimer = null;
 
-  // ===== SISTÈM LANG =====
+  // ===== SISTÈM LANG POU TOUT APLIKASYON AN =====
   const TRANSLATIONS = {
     ht: {
+      htmlLang: "ht",
       langLabel: "Kreyòl",
       tagline: "Konekte • Pataje • Kominike",
       hero_title: "Konekte ak moun ki enpòtan pou ou",
       hero_subtitle: "Mesaj, Zanmi ak Kominikasyon nan yon sèl platfòm !",
       login_title: "Antre Imel Ou",
       login_sub: "Antre imel ou pou w resevwa kòd aksè a pou w konekte ak KersonKominikasyon.",
+      email_placeholder: "ex: non@imel.com",
+      otp_placeholder: "000000",
       btn_send_code: "Voye Kòd Konfimasyon ›",
       btn_verify: "Verifye epi Antre",
       btn_back: "Retounen",
       feat_fast: "Koneksyon rapid",
       feat_sec: "Sekirite asire",
       feat_comm: "Yon kominote aktif",
-      footer_slogan: "Pi pre w, chak jou ! ♡"
+      footer_slogan: "Pi pre w, chak jou ! ♡",
+      code_sent_fallback: "Kòd voye nan imel ou!",
+      my_profile_toggle: "Pwofil mwen ▾",
+      btn_logout: "Dekonekte",
+      profile_title: "Pwofil mwen",
+      edit_name_placeholder: "Chanje non w",
+      btn_save_profile: "Anrejistre Pwofil",
+      profile_updated: "Pwofil mete ajou!",
+      profile_error: "Erè.",
+      choose_friend_chat: "Chwazi yon zanmi pou w tèks",
+      friends_requests_btn: "Zanmi / Demand ▾",
+      board_title: "📢 Espas Anons",
+      default_board_title: "Byenveni sou platfòm nan",
+      default_board_body: "Pa gen anons pibliye pou kounye a.",
+      btn_edit_home: "Modifye Paj Akèy",
+      btn_edit_board: "Modifye Anons",
+      btn_back_board: "Retounen sou Anons",
+      editor_board_heading: "Modifye Anons",
+      board_title_placeholder: "Tit anons lan",
+      board_body_placeholder: "Ekri tèks modifyab anons lan isit la...",
+      remove_image_label: "Retire foto aktyèl la",
+      btn_save_board: "Anrejistre Anons",
+      board_saved: "Anons lan anrejistre!",
+      save_error: "Erè pandan anrejistreman an.",
+      editor_home_heading: "Modifye Paj Akèy (Premye paj la)",
+      home_title_placeholder: "Gwo tit paj akèy la",
+      home_subtitle_placeholder: "Sou-tit paj akèy la",
+      btn_save_home: "Anrejistre Paj Akèy",
+      home_saved: "Paj akèy la mete ajou!",
+      msg_placeholder: "Ekri yon mesaj...",
+      btn_send_msg: "Voye",
+      social_modal_title: "Zanmi & Demand",
+      btn_close: "Fèmen ✕",
+      tab_add_friend: "Ajoute yon Zanmi",
+      tab_incoming: "Demand ki rive",
+      tab_friends: "Zanmi mwen yo",
+      search_user_placeholder: "Tape non moun nan pou chache...",
+      no_matching_users: "Pa gen okenn itilizatè ki koresponn.",
+      btn_choose: "Chwazi",
+      rel_accepted: "Deja zanmi",
+      rel_pending_sent: "Demand voye",
+      rel_pending_received: "Demand annatant",
+      btn_send_request: "Voye Demand",
+      btn_refresh: "Rafrechi",
+      no_requests: "Pa gen demand",
+      btn_accept: "Aksepte",
+      btn_reject: "Refize",
+      no_friends: "Pa gen zanmi ankò",
+      chat_with_prefix: "Chat ak ",
+      btn_delete: "Efase",
+      confirm_delete_msg: "Efase tèks sa a nan bwat mesaj ou?",
+      socket_error: "Erè."
     },
     pt: {
+      htmlLang: "pt",
       langLabel: "Português",
       tagline: "Conectar • Compartilhar • Comunicar",
       hero_title: "Conecte-se com quem importa para você",
       hero_subtitle: "Mensagens, Amigos e Comunicação em uma só plataforma!",
       login_title: "Digite seu E-mail",
       login_sub: "Digite seu e-mail para receber o código de acesso ao KersonKominikasyon.",
+      email_placeholder: "ex: nome@email.com",
+      otp_placeholder: "000000",
       btn_send_code: "Enviar Código de Confirmação ›",
       btn_verify: "Verificar e Entrar",
       btn_back: "Voltar",
       feat_fast: "Conexão rápida",
       feat_sec: "Segurança garantida",
       feat_comm: "Uma comunidade ativa",
-      footer_slogan: "Mais perto de você, todo dia! ♡"
+      footer_slogan: "Mais perto de você, todo dia! ♡",
+      code_sent_fallback: "Código enviado para seu e-mail!",
+      my_profile_toggle: "Meu perfil ▾",
+      btn_logout: "Sair",
+      profile_title: "Meu perfil",
+      edit_name_placeholder: "Alterar seu nome",
+      btn_save_profile: "Salvar Perfil",
+      profile_updated: "Perfil atualizado!",
+      profile_error: "Erro.",
+      choose_friend_chat: "Escolha um amigo para conversar",
+      friends_requests_btn: "Amigos / Solicitações ▾",
+      board_title: "📢 Mural de Avisos",
+      default_board_title: "Bem-vindo à plataforma",
+      default_board_body: "Nenhum aviso publicado no momento.",
+      btn_edit_home: "Editar Página Inicial",
+      btn_edit_board: "Editar Aviso",
+      btn_back_board: "Voltar ao Aviso",
+      editor_board_heading: "Editar Aviso",
+      board_title_placeholder: "Título do aviso",
+      board_body_placeholder: "Escreva o texto editável do aviso aqui...",
+      remove_image_label: "Remover imagem atual",
+      btn_save_board: "Salvar Aviso",
+      board_saved: "Aviso salvo!",
+      save_error: "Erro ao salvar.",
+      editor_home_heading: "Editar Página Inicial (Primeira página)",
+      home_title_placeholder: "Título principal da página inicial",
+      home_subtitle_placeholder: "Subtítulo da página inicial",
+      btn_save_home: "Salvar Página Inicial",
+      home_saved: "Página inicial atualizada!",
+      msg_placeholder: "Escreva uma mensagem...",
+      btn_send_msg: "Enviar",
+      social_modal_title: "Amigos & Solicitações",
+      btn_close: "Fechar ✕",
+      tab_add_friend: "Adicionar Amigo",
+      tab_incoming: "Solicitações recebidas",
+      tab_friends: "Meus amigos",
+      search_user_placeholder: "Digite o nome para buscar...",
+      no_matching_users: "Nenhum usuário encontrado.",
+      btn_choose: "Escolher",
+      rel_accepted: "Já são amigos",
+      rel_pending_sent: "Solicitação enviada",
+      rel_pending_received: "Solicitação pendente",
+      btn_send_request: "Enviar Solicitação",
+      btn_refresh: "Atualizar",
+      no_requests: "Sem solicitações",
+      btn_accept: "Aceitar",
+      btn_reject: "Recusar",
+      no_friends: "Ainda sem amigos",
+      chat_with_prefix: "Conversa com ",
+      btn_delete: "Excluir",
+      confirm_delete_msg: "Excluir esta mensagem da sua caixa de mensagens?",
+      socket_error: "Erro."
     },
     en: {
+      htmlLang: "en",
       langLabel: "English",
       tagline: "Connect • Share • Communicate",
       hero_title: "Connect with the people who matter",
       hero_subtitle: "Messages, Friends and Communication in one single platform!",
       login_title: "Enter Your Email",
       login_sub: "Enter your email to receive your access code for KersonKominikasyon.",
+      email_placeholder: "ex: name@email.com",
+      otp_placeholder: "000000",
       btn_send_code: "Send Confirmation Code ›",
       btn_verify: "Verify & Sign In",
       btn_back: "Go Back",
       feat_fast: "Fast connection",
       feat_sec: "Secure access",
       feat_comm: "Active community",
-      footer_slogan: "Closer to you, every day! ♡"
+      footer_slogan: "Closer to you, every day! ♡",
+      code_sent_fallback: "Code sent to your email!",
+      my_profile_toggle: "My profile ▾",
+      btn_logout: "Log out",
+      profile_title: "My profile",
+      edit_name_placeholder: "Change your name",
+      btn_save_profile: "Save Profile",
+      profile_updated: "Profile updated!",
+      profile_error: "Error.",
+      choose_friend_chat: "Choose a friend to message",
+      friends_requests_btn: "Friends / Requests ▾",
+      board_title: "📢 Announcements",
+      default_board_title: "Welcome to the platform",
+      default_board_body: "No announcements published yet.",
+      btn_edit_home: "Edit Home Page",
+      btn_edit_board: "Edit Announcement",
+      btn_back_board: "Back to Announcement",
+      editor_board_heading: "Edit Announcement",
+      board_title_placeholder: "Announcement title",
+      board_body_placeholder: "Write the editable announcement text here...",
+      remove_image_label: "Remove current image",
+      btn_save_board: "Save Announcement",
+      board_saved: "Announcement saved!",
+      save_error: "Error while saving.",
+      editor_home_heading: "Edit Home Page (First page)",
+      home_title_placeholder: "Main home page title",
+      home_subtitle_placeholder: "Home page subtitle",
+      btn_save_home: "Save Home Page",
+      home_saved: "Home page updated!",
+      msg_placeholder: "Write a message...",
+      btn_send_msg: "Send",
+      social_modal_title: "Friends & Requests",
+      btn_close: "Close ✕",
+      tab_add_friend: "Add a Friend",
+      tab_incoming: "Incoming requests",
+      tab_friends: "My friends",
+      search_user_placeholder: "Type a name to search...",
+      no_matching_users: "No matching users.",
+      btn_choose: "Choose",
+      rel_accepted: "Already friends",
+      rel_pending_sent: "Request sent",
+      rel_pending_received: "Request pending",
+      btn_send_request: "Send Request",
+      btn_refresh: "Refresh",
+      no_requests: "No requests",
+      btn_accept: "Accept",
+      btn_reject: "Decline",
+      no_friends: "No friends yet",
+      chat_with_prefix: "Chat with ",
+      btn_delete: "Delete",
+      confirm_delete_msg: "Delete this message from your inbox?",
+      socket_error: "Error."
     },
     fr: {
+      htmlLang: "fr",
       langLabel: "Français",
       tagline: "Connecter • Partager • Communiquer",
       hero_title: "Connectez-vous avec vos proches",
       hero_subtitle: "Messages, Amis et Communication sur une seule plateforme !",
       login_title: "Entrez Votre E-mail",
       login_sub: "Entrez votre e-mail pour recevoir votre code d'accès à KersonKominikasyon.",
+      email_placeholder: "ex: nom@email.com",
+      otp_placeholder: "000000",
       btn_send_code: "Envoyer le Code de Confirmation ›",
       btn_verify: "Vérifier et Entrer",
       btn_back: "Retour",
       feat_fast: "Connexion rapide",
       feat_sec: "Sécurité assurée",
       feat_comm: "Communauté active",
-      footer_slogan: "Plus près de vous, chaque jour ! ♡"
+      footer_slogan: "Plus près de vous, chaque jour ! ♡",
+      code_sent_fallback: "Code envoyé dans votre e-mail !",
+      my_profile_toggle: "Mon profil ▾",
+      btn_logout: "Déconnexion",
+      profile_title: "Mon profil",
+      edit_name_placeholder: "Changer votre nom",
+      btn_save_profile: "Enregistrer le profil",
+      profile_updated: "Profil mis à jour !",
+      profile_error: "Erreur.",
+      choose_friend_chat: "Choisissez un ami pour discuter",
+      friends_requests_btn: "Amis / Demandes ▾",
+      board_title: "📢 Espace Annonces",
+      default_board_title: "Bienvenue sur la plateforme",
+      default_board_body: "Aucune annonce publiée pour le moment.",
+      btn_edit_home: "Modifier la page d'accueil",
+      btn_edit_board: "Modifier l'annonce",
+      btn_back_board: "Retour à l'annonce",
+      editor_board_heading: "Modifier l'annonce",
+      board_title_placeholder: "Titre de l'annonce",
+      board_body_placeholder: "Écrivez le texte modifiable de l'annonce ici...",
+      remove_image_label: "Supprimer l'image actuelle",
+      btn_save_board: "Enregistrer l'annonce",
+      board_saved: "Annonce enregistrée !",
+      save_error: "Erreur lors de l'enregistrement.",
+      editor_home_heading: "Modifier la page d'accueil (Première page)",
+      home_title_placeholder: "Grand titre de la page d'accueil",
+      home_subtitle_placeholder: "Sous-titre de la page d'accueil",
+      btn_save_home: "Enregistrer la page d'accueil",
+      home_saved: "Page d'accueil mise à jour !",
+      msg_placeholder: "Écrire un message...",
+      btn_send_msg: "Envoyer",
+      social_modal_title: "Amis & Demandes",
+      btn_close: "Fermer ✕",
+      tab_add_friend: "Ajouter un ami",
+      tab_incoming: "Demandes reçues",
+      tab_friends: "Mes amis",
+      search_user_placeholder: "Tapez un nom pour rechercher...",
+      no_matching_users: "Aucun utilisateur trouvé.",
+      btn_choose: "Choisir",
+      rel_accepted: "Déjà amis",
+      rel_pending_sent: "Demande envoyée",
+      rel_pending_received: "Demande en attente",
+      btn_send_request: "Envoyer la demande",
+      btn_refresh: "Actualiser",
+      no_requests: "Aucune demande",
+      btn_accept: "Accepter",
+      btn_reject: "Refuser",
+      no_friends: "Pas encore d'amis",
+      chat_with_prefix: "Discussion avec ",
+      btn_delete: "Supprimer",
+      confirm_delete_msg: "Supprimer ce message de votre boîte ?",
+      socket_error: "Erreur."
     }
   };
 
-  function toggleLangMenu() {
-    document.getElementById("lang-dropdown").classList.toggle("hidden");
+  function getLang() {
+    const saved = localStorage.getItem("kk_lang") || "ht";
+    return TRANSLATIONS[saved] ? saved : "ht";
   }
+
+  function t(key) {
+    const lang = getLang();
+    return (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) || TRANSLATIONS.ht[key] || key;
+  }
+
+  function placeLangMenu() {
+    const menu = document.getElementById("lang-menu-template");
+    const isLoggedIn = Boolean(currentUser);
+    const slot = document.getElementById(isLoggedIn ? "app-lang-slot" : "auth-lang-slot");
+    if (slot && menu.parentElement !== slot) {
+      slot.appendChild(menu);
+    }
+  }
+
+  function toggleLangMenu(event) {
+    event.stopPropagation();
+    const menu = document.getElementById("lang-menu-template");
+    const dropdown = menu.querySelector(".lang-dropdown");
+    dropdown.classList.toggle("hidden");
+  }
+
+  document.addEventListener("click", () => {
+    const dropdown = document.querySelector("#lang-menu-template .lang-dropdown");
+    if (dropdown) dropdown.classList.add("hidden");
+  });
 
   function setLanguage(lang) {
-    localStorage.setItem("kk_lang", lang);
-    const t = TRANSLATIONS[lang] || TRANSLATIONS.ht;
-    document.getElementById("current-lang-label").textContent = t.langLabel;
+    const code = TRANSLATIONS[lang] ? lang : "ht";
+    localStorage.setItem("kk_lang", code);
+    document.documentElement.lang = TRANSLATIONS[code].htmlLang;
+
+    document.querySelectorAll("#lang-menu-template .current-lang-label").forEach(el => {
+      el.textContent = TRANSLATIONS[code].langLabel;
+    });
+
     document.querySelectorAll("[data-i18n]").forEach(el => {
       const key = el.getAttribute("data-i18n");
-      if (t[key]) {
-        // Pa kraze tit/sou-tit si admin te pèsonalize l pou Kreyòl
-        if ((key === "hero_title" && currentHome.hero_title && lang === "ht") ||
-            (key === "hero_subtitle" && currentHome.hero_subtitle && lang === "ht")) {
-          return;
-        }
-        el.textContent = t[key];
-      }
+      if (key === "hero_title" && currentHome.hero_title) return;
+      if (key === "hero_subtitle" && currentHome.hero_subtitle) return;
+      if (key === "choose_friend_chat" && activeFriend) return;
+      el.textContent = t(key);
     });
-    document.getElementById("lang-dropdown").classList.add("hidden");
+
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+      const key = el.getAttribute("data-i18n-placeholder");
+      el.placeholder = t(key);
+    });
+
+    if (activeFriend) {
+      document.getElementById("chat-header").textContent = t("chat_with_prefix") + activeFriendLabel;
+    }
+
+    renderAnnouncement(currentAnnouncement);
+
+    document.querySelectorAll(".del-btn").forEach(btn => {
+      btn.textContent = t("btn_delete");
+    });
+
+    if (currentUser) {
+      loadFriends();
+      if (!document.getElementById("panel-add-friend").classList.contains("hidden")) {
+        searchUsers();
+      }
+    }
+
+    const dropdown = document.querySelector("#lang-menu-template .lang-dropdown");
+    if (dropdown) dropdown.classList.add("hidden");
   }
 
+  // ===== ADMIN & PAJ AKÈY =====
   function isAdmin() {
     return (currentUser?.contact || "").toLowerCase() === ADMIN_EMAIL;
   }
@@ -663,16 +804,15 @@
     try {
       const res = await fetch("/api/home-settings");
       if (!res.ok) return;
-      const data = await res.json();
-      renderHomeSettings(data);
+      renderHomeSettings(await res.json());
     } catch (e) {}
   }
 
   function renderHomeSettings(data) {
     currentHome = data || {};
-    if (data.hero_title) document.getElementById("display-hero-title").textContent = data.hero_title;
-    if (data.hero_subtitle) document.getElementById("display-hero-subtitle").textContent = data.hero_subtitle;
-    if (data.hero_image_url) document.getElementById("display-hero-img").src = data.hero_image_url;
+    document.getElementById("display-hero-title").textContent = data?.hero_title || t("hero_title");
+    document.getElementById("display-hero-subtitle").textContent = data?.hero_subtitle || t("hero_subtitle");
+    if (data?.hero_image_url) document.getElementById("display-hero-img").src = data.hero_image_url;
   }
 
   async function saveHomeSettings() {
@@ -688,16 +828,16 @@
     const data = await res.json();
     if (res.ok) {
       msgEl.style.color = "green";
-      msgEl.textContent = "Paj akèy la mete ajou!";
+      msgEl.textContent = t("home_saved");
       renderHomeSettings(data);
       document.getElementById("home-editor").classList.add("hidden");
     } else {
       msgEl.style.color = "red";
-      msgEl.textContent = data.error || "Erè pandan anrejistreman an.";
+      msgEl.textContent = data.error || t("save_error");
     }
   }
 
-  // ===== FONKSYON KI TE LA YO =====
+  // ===== FONKSYON APLIKASYON =====
   function formatDisplayName(name, contact) {
     const clean = (name || "").trim();
     if (clean && !clean.includes("@")) return clean;
@@ -710,9 +850,9 @@
   function closeSocialModal() { document.getElementById("social-modal").classList.add("hidden"); }
 
   function switchSocialTab(tab) {
-    ["add-friend", "incoming", "friends"].forEach(t => {
-      document.getElementById("panel-" + t).classList.toggle("hidden", t !== tab);
-      document.getElementById("btn-" + t).classList.toggle("active", t === tab);
+    ["add-friend", "incoming", "friends"].forEach(tName => {
+      document.getElementById("panel-" + tName).classList.toggle("hidden", tName !== tab);
+      document.getElementById("btn-" + tName).classList.toggle("active", tName === tab);
     });
     if (tab === "add-friend") searchUsers();
   }
@@ -727,7 +867,7 @@
     const data = await res.json();
     const users = data.users || [];
     if (!users.length) {
-      box.innerHTML = `<div style="padding:10px; color:#65676b; font-size:0.9em;">Pa gen okenn itilizatè ki koresponn.</div>`;
+      box.innerHTML = `<div style="padding:10px; color:#65676b; font-size:0.9em;">${t("no_matching_users")}</div>`;
       box.classList.remove("hidden");
       return;
     }
@@ -736,10 +876,10 @@
       const label = formatDisplayName(u.name, u.contact);
       const row = document.createElement("div");
       row.className = "suggestion-row";
-      let actionHtml = `<button type="button" style="padding:6px 10px; font-size:12px;">Chwazi</button>`;
-      if (u.relation === "accepted") actionHtml = `<span class="status-pill">Deja zanmi</span>`;
-      else if (u.relation === "pending_sent") actionHtml = `<span class="status-pill">Demand voye</span>`;
-      else if (u.relation === "pending_received") actionHtml = `<span class="status-pill">Demand annatant</span>`;
+      let actionHtml = `<button type="button" style="padding:6px 10px; font-size:12px;">${t("btn_choose")}</button>`;
+      if (u.relation === "accepted") actionHtml = `<span class="status-pill">${t("rel_accepted")}</span>`;
+      else if (u.relation === "pending_sent") actionHtml = `<span class="status-pill">${t("rel_pending_sent")}</span>`;
+      else if (u.relation === "pending_received") actionHtml = `<span class="status-pill">${t("rel_pending_received")}</span>`;
       row.innerHTML = `<div class="suggestion-meta"><img class="avatar" src="${u.pic || 'https://via.placeholder.com/48'}" style="width:36px; height:36px;"><div><strong>${label}</strong></div></div>${actionHtml}`;
       row.onclick = () => {
         document.getElementById("friend-contact").value = u.contact;
@@ -752,7 +892,8 @@
 
   function showAnnouncementBoard() {
     activeFriend = null;
-    document.getElementById("chat-header").textContent = "Chwazi yon zanmi pou w tèks";
+    activeFriendLabel = "";
+    document.getElementById("chat-header").textContent = t("choose_friend_chat");
     document.getElementById("chat-area").classList.add("hidden");
     document.getElementById("announcement-board").classList.remove("hidden");
     document.getElementById("btn-back-board").classList.add("hidden");
@@ -773,8 +914,8 @@
   function renderAnnouncement(data) {
     currentAnnouncement = data || {};
     const imgEl = document.getElementById("board-img");
-    document.getElementById("board-title").textContent = data?.title || "Byenveni sou platfòm nan";
-    document.getElementById("board-body").textContent = data?.body || "Pa gen anons pibliye pou kounye a.";
+    document.getElementById("board-title").textContent = data?.title || t("default_board_title");
+    document.getElementById("board-body").textContent = data?.body || t("default_board_body");
     if (data?.image_url) { imgEl.src = data.image_url; imgEl.classList.remove("hidden"); }
     else imgEl.classList.add("hidden");
   }
@@ -797,20 +938,20 @@
     const data = await res.json();
     if (res.ok) {
       msgEl.style.color = "green";
-      msgEl.textContent = "Anons lan anrejistre!";
+      msgEl.textContent = t("board_saved");
       document.getElementById("board-editor").classList.add("hidden");
       renderAnnouncement(data);
     } else {
       msgEl.style.color = "red";
-      msgEl.textContent = data.error || "Erè pandan anrejistreman an.";
+      msgEl.textContent = data.error || t("save_error");
     }
   }
 
   async function init() {
+    placeLangMenu();
     await loadHomeSettings();
-    const savedLang = localStorage.getItem("kk_lang") || "ht";
-    setLanguage(savedLang);
     await loadAnnouncement();
+    setLanguage(getLang());
     const res = await fetch("/api/me");
     if (res.ok) {
       currentUser = await res.json();
@@ -830,7 +971,7 @@
     if (!res.ok) return (document.getElementById("auth-error").textContent = data.error);
     document.getElementById("step-1").classList.add("hidden");
     document.getElementById("step-2").classList.remove("hidden");
-    document.getElementById("demo-code-display").textContent = data.message || "Kòd voye nan imel ou!";
+    document.getElementById("demo-code-display").textContent = data.message || t("code_sent_fallback");
   }
 
   function backToStep1() {
@@ -855,6 +996,8 @@
   function showApp() {
     document.getElementById("auth-section").classList.add("hidden");
     document.getElementById("app-section").classList.remove("hidden");
+    placeLangMenu();
+    setLanguage(getLang());
     const myLabel = formatDisplayName(currentUser.name, currentUser.contact);
     document.getElementById("my-name").textContent = myLabel;
     document.getElementById("edit-name").value = myLabel;
@@ -880,10 +1023,10 @@
       document.getElementById("my-name").textContent = formatDisplayName(currentUser.name, currentUser.contact);
       if (currentUser.pic) document.getElementById("my-pic").src = currentUser.pic;
       msgEl.style.color = "green";
-      msgEl.textContent = "Pwofil mete ajou!";
+      msgEl.textContent = t("profile_updated");
     } else {
       msgEl.style.color = "red";
-      msgEl.textContent = data.error || "Erè.";
+      msgEl.textContent = data.error || t("profile_error");
     }
   }
 
@@ -928,13 +1071,13 @@
     document.getElementById("drawer-unread-badge").classList.toggle("hidden", totalUnread + incomingTotal === 0);
 
     const incDiv = document.getElementById("incoming-list");
-    incDiv.innerHTML = incomingTotal ? "" : "<small>Pa gen demand</small>";
+    incDiv.innerHTML = incomingTotal ? "" : `<small>${t("no_requests")}</small>`;
     data.incoming.forEach(u => {
-      incDiv.innerHTML += `<div style="display:flex; justify-content:space-between; align-items:center; margin:6px 0;"><span>${formatDisplayName(u.name, u.contact)}</span><div><button onclick="respondRequest('${u.contact}','accept')">Aksepte</button><button class="danger" onclick="respondRequest('${u.contact}','reject')">Refize</button></div></div>`;
+      incDiv.innerHTML += `<div style="display:flex; justify-content:space-between; align-items:center; margin:6px 0;"><span>${formatDisplayName(u.name, u.contact)}</span><div><button onclick="respondRequest('${u.contact}','accept')">${t("btn_accept")}</button><button class="danger" onclick="respondRequest('${u.contact}','reject')">${t("btn_reject")}</button></div></div>`;
     });
 
     const frDiv = document.getElementById("friends-list");
-    frDiv.innerHTML = data.friends.length ? "" : "<small>Pa gen zanmi ankò</small>";
+    frDiv.innerHTML = data.friends.length ? "" : `<small>${t("no_friends")}</small>`;
     data.friends.forEach(u => {
       const label = formatDisplayName(u.name, u.contact);
       const div = document.createElement("div");
@@ -947,8 +1090,9 @@
 
   async function openChat(friend) {
     activeFriend = friend.contact;
+    activeFriendLabel = formatDisplayName(friend.name, friend.contact);
     closeSocialModal();
-    document.getElementById("chat-header").textContent = "Chat ak " + formatDisplayName(friend.name, friend.contact);
+    document.getElementById("chat-header").textContent = t("chat_with_prefix") + activeFriendLabel;
     document.getElementById("announcement-board").classList.add("hidden");
     document.getElementById("chat-area").classList.remove("hidden");
     document.getElementById("btn-back-board").classList.remove("hidden");
@@ -971,7 +1115,7 @@
     bubble.textContent = m.text;
     const delBtn = document.createElement("button");
     delBtn.className = "del-btn";
-    delBtn.textContent = "Efase";
+    delBtn.textContent = t("btn_delete");
     delBtn.onclick = () => deleteMessage(m.id);
     if (isMe) { row.appendChild(delBtn); row.appendChild(bubble); }
     else { row.appendChild(bubble); row.appendChild(delBtn); }
@@ -980,7 +1124,7 @@
   }
 
   async function deleteMessage(msgId) {
-    if (!msgId || !confirm("Efase tèks sa a nan bwat mesaj ou?")) return;
+    if (!msgId || !confirm(t("confirm_delete_msg"))) return;
     const res = await fetch(`/api/messages/${msgId}`, { method: "DELETE" });
     if (res.ok) document.getElementById("msg-" + msgId)?.remove();
   }
@@ -996,7 +1140,7 @@
   socket.on("connect", () => { if (currentUser) socket.emit("join", { contact: currentUser.contact }); });
   socket.on("announcement_updated", renderAnnouncement);
   socket.on("home_updated", renderHomeSettings);
-  socket.on("message_error", err => alert(err.error || "Erè."));
+  socket.on("message_error", err => alert(err.error || t("socket_error")));
   socket.on("message_deleted", data => { if (currentUser && data.by === currentUser.contact.toLowerCase()) document.getElementById("msg-" + data.id)?.remove(); });
   socket.on("friend_request", data => { if (currentUser && data.to === currentUser.contact.toLowerCase()) { loadFriends(); searchUsers(); } });
   socket.on("friend_request_update", () => { loadFriends(); searchUsers(); });
